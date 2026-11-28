@@ -8,7 +8,14 @@ import {
   SPINDLE_EFFICIENCY,
   nearestChartDiameter,
 } from "../data/speedFeedData";
-import { solveSpeedsAndFeeds, chipThinningFactor, materialRemovalRate, requiredHorsepower, scallopHeight } from "../sfSolver";
+import {
+  solveSpeedsAndFeeds,
+  chipThinningFactor,
+  materialRemovalRate,
+  requiredHorsepower,
+  scallopHeight,
+  rigidityMultiplier,
+} from "../sfSolver";
 
 const BRANDS = [...new Set(TOOL_PRESETS.filter((p) => p.brand).map((p) => p.brand))];
 
@@ -65,6 +72,7 @@ export default function SpeedFeedTab() {
   const [spindleHp, setSpindleHp] = useState("");
   const [toolTip, setToolTip] = useState("Square End");
   const [cornerRadius, setCornerRadius] = useState("");
+  const [rigidity, setRigidity] = useState(5); // 1-10, matches Garr's own Technical Advisor slider
 
   const preset = TOOL_PRESETS.find((p) => p.id === presetId) || TOOL_PRESETS[0];
   const presetsForBrand = TOOL_PRESETS.filter((p) => p.brand === brand);
@@ -126,22 +134,23 @@ export default function SpeedFeedTab() {
   // own calculator uses for its "Finetune Results" sliders.
   const AGGRESSION_BAND = 0.2;
   const opMultiplier = OPERATIONS[operation]?.sfmMultiplier ?? 1.0;
+  const rigidityMult = rigidityMultiplier(rigidity);
   const dialed = useMemo(() => {
     const lerp = (lo, hi) => lo + (hi - lo) * aggression;
     if (suggestion.sfmRange) {
       return {
-        sfm: lerp(suggestion.sfmRange[0], suggestion.sfmRange[1]) * opMultiplier,
+        sfm: lerp(suggestion.sfmRange[0], suggestion.sfmRange[1]) * opMultiplier * rigidityMult,
         ipt: lerp(suggestion.iptRange[0], suggestion.iptRange[1]),
         hasRealRange: true,
       };
     }
     const factor = 1 - AGGRESSION_BAND + 2 * AGGRESSION_BAND * aggression; // 0.8x .. 1.2x
     return {
-      sfm: suggestion.sfm * factor * opMultiplier,
+      sfm: suggestion.sfm * factor * opMultiplier * rigidityMult,
       ipt: suggestion.ipt * factor,
       hasRealRange: false,
     };
-  }, [suggestion, aggression, opMultiplier]);
+  }, [suggestion, aggression, opMultiplier, rigidityMult]);
 
   // Garr's chart recommends a different flute count depending on diameter
   // (3FL under 5/16", 5FL at 5/16" and up) — keep it in sync as the user
@@ -355,7 +364,8 @@ export default function SpeedFeedTab() {
               {dialed.hasRealRange
                 ? `${Math.round(aggression * 100)}% of the way from ${fmt(suggestion.sfmRange[0])} to ${fmt(suggestion.sfmRange[1])} SFM`
                 : `±20% nudge around the published ${fmt(suggestion.sfm)} SFM baseline`}
-              {opMultiplier !== 1 && ` × ${opMultiplier.toFixed(2)} for ${operation} engagement`}. Used only where SFM/IPT below
+              {opMultiplier !== 1 && ` × ${opMultiplier.toFixed(2)} for ${operation} engagement`}
+              {rigidityMult !== 1 && ` × ${rigidityMult.toFixed(2)} for ${rigidity}/10 rigidity`}. Used only where SFM/IPT below
               are left blank.
             </div>
           </div>
@@ -387,6 +397,27 @@ export default function SpeedFeedTab() {
           <div style={hintStyle}>
             SFM multiplier: {opSuggestion.sfmMultiplier.toFixed(2)}× vs. a full slot (lighter engagement sheds heat faster, so
             it's conventional to run it quicker — generic guidance, not manufacturer-specific).
+          </div>
+
+          <label style={labelStyle}>Machine Rigidity</label>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#666", marginBottom: 2 }}>
+            <span>Flexible / light-duty</span>
+            <span>Rigid / production</span>
+          </div>
+          <input
+            type="range"
+            min={1}
+            max={10}
+            step={1}
+            value={rigidity}
+            onChange={(e) => setRigidity(parseInt(e.target.value, 10))}
+            style={{ width: "100%" }}
+          />
+          <div style={hintStyle}>
+            {rigidity}/10 → {rigidityMult.toFixed(2)}× SFM. Sampled directly against Garr's own Technical Advisor calculator
+            (same rigidity slider, 1/2" 303 stainless test cut): 1/10 measured 0.78×, 5/10 (the default every preset here was
+            pulled at) is the 1.0× baseline, 10/10 measured 1.13×. Linearly interpolated between those real points, not
+            invented.
           </div>
 
           <label style={labelStyle}>Spindle Horsepower (optional)</label>

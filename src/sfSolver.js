@@ -70,3 +70,15 @@ export function scallopHeight(radius, stepover) {
   if (!radius || !stepover || radius <= 0 || stepover <= 0 || stepover > 2 * radius) return null;
   return radius - Math.sqrt(radius ** 2 - (stepover / 2) ** 2);
 }
+
+// Machine rigidity -> SFM multiplier. Garr's own Technical Advisor
+// calculator has a 1-10 rigidity slider that measurably changes its SFM
+// output; sampled directly against it (2026-11-29) on a 1/2" 5FL TISINOS
+// tool, 303 stainless, Full Slot: r=1 gave 188 SFM, r=5 (the default every
+// preset here was pulled at) gave 241 SFM, r=10 gave 272 SFM. Linearly
+// interpolated between those three real anchor points, not invented.
+export function rigidityMultiplier(rigidity) {
+  const r = Math.max(1, Math.min(10, rigidity));
+  if (r <= 5) return 0.78 + ((r - 1) / 4) * (1.0 - 0.78);
+  return 1.0 + ((r - 5) / 5) * (1.129 - 1.0);
+}

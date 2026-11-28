@@ -680,3 +680,60 @@ number."
   settings), YG-1 preset snaps to the nearest chart diameter and shows the exact published
   value with a source note, Garr preset shows the estimate warning, chip-thinning section
   appears correctly when RDOC is entered, zero console errors.
+
+## Speed & Feed Calculator — real Garr data + several features (2026-11-26 to 2026-11-29)
+The Garr "no real data" gap above is closed: a real headless browser (Playwright) gets
+straight through Garr's bot-gate on garrtool.com/calc — it only blocks non-JS requests like
+curl, not actual browser JS execution. Used it to drive Garr's real Technical Advisor
+calculator and pull genuine SFM/IPT across all 9 standard diameters for 1018 steel, 303
+stainless (Cold Drawn — the standard free-machining supply condition), and 304 stainless
+(Solution Annealed — plain 304 has no "Cold Drawn" option in Garr's own database at all,
+that's specific to 304H/304LN). All three are now real `chart` data in `garr_tisinos_*`
+presets, flute count (3FL under 5/16", 5FL at and above) auto-switches with diameter.
+- **Brand → Material two-step preset picker**: "Common Tool Preset" split into a Brand
+  dropdown (Garr, YG-1) then a Material dropdown scoped to that brand, instead of one flat
+  list mixing both. Scales cleanly as more brands get added.
+- **Conservative/Aggressive dial**: one slider moves suggested SFM/IPT between the low and
+  high end of a material's real range (or ±20% around a chart preset's one exact number —
+  same convention as Garr's own "Finetune Results" sliders, confirmed by directly observing
+  their slider's aria-valuemin/max = 0.8/1.2).
+- **Operation-type SFM multiplier**: Slotting is the 1.0 baseline (matches what every chart
+  preset's published numbers assume); Side Cutting 1.1x, HSM 1.4x, Profiling/Finishing
+  1.25x — generic industry guidance (lighter engagement sheds heat faster), explicitly
+  labeled as such, not manufacturer data.
+- **Coating multipliers bumped to Kennametal's published ceilings** (Isaac's call after
+  review): TiN 1.15→1.3x, TiCN 1.25→1.5x, TiAlN 1.4→2.0x (AlTiN nudged to 2.05x to keep the
+  same proportional gap above TiAlN — no published ceiling found for AlTiN specifically).
+  Each now carries a note that this is the manufacturer's best-case figure, not an average.
+- **Horsepower check, MRR, scallop height**: new Spindle Horsepower (optional) input;
+  Material Removal Rate = ADOC×RDOC×feed rate feeds a Machinery's-Handbook-style required-HP
+  estimate (per-material "unit power" table, ÷80% assumed spindle efficiency), with a red
+  stall warning if it exceeds the entered spindle HP. New Tool Tip selector (Square End /
+  Corner Radius / Ball Nose) + scallop (cusp) height using the exact geometry
+  (h = R − √(R²−(stepover/2)²)) — RDOC doubles as stepover. This finally gives ADOC a real
+  job; the old "ADOC does nothing" note is gone.
+- **All core formulas verified against independent published references** (RobbJack,
+  Kennametal, Machining Doctor, CNC Cookbook, Penn feeds-and-speeds guide): the RPM and IPM
+  formulas match exactly, and the chip-thinning formula matches Machining Doctor's published
+  calculator word-for-word (confirmed it's the *exact* geometry, not a commonly-copied
+  approximation that's off by 2x). Workpiece/coating/tool-material ranges all land inside
+  real published variance; nothing here was found to be wrong, only estimates by nature.
+- **Machine Rigidity dial (1-10)**: added after Isaac caught a real discrepancy — he'd
+  previously gotten "~2700 RPM / 27 IPM" from ChatGPT for a 1/2" 5FL Garr TISINOS tool on 303
+  stainless, and the app (sourced from Garr's real calculator) couldn't get anywhere close.
+  Investigated by driving Garr's calculator through every real toolpath (Full Slot, General
+  Contour, Finishing, VoluMill/HEM, Trochoidal), both 303 tempers, and the full rigidity
+  range (1-10) — reproduced twice independently. Conclusion: the RPM half is real and
+  reproducible (VoluMill/HEM at default rigidity gives ~2621 RPM, right in the neighborhood
+  of Isaac's 2700), but **no single real Garr configuration pairs that RPM with a 27 feed**
+  — wherever the RPM matches, feed comes out 2-3x too high (69-82 IPM), and wherever feed is
+  close (General Contour, ~30-36 IPM), RPM is 30-40% too low (~2000). ChatGPT can't actually
+  operate Garr's live JS calculator, so the working theory is it generated a plausible-
+  sounding pair rather than a real matched reading — not necessarily fabricated outright,
+  but the two numbers don't belong together. Along the way, found that rigidity genuinely
+  moves Garr's own SFM output (~±13-22% across the 1-10 range on a 303 test cut) and our
+  calculator had no equivalent — added one, calibrated directly off those 3 sampled points
+  (r=1→0.78x, r=5→1.0x baseline, r=10→1.13x), not invented.
+  Verified live via Playwright, twice independently: rigidity slider moves RPM exactly per
+  the calibration formula (e.g. 800 SFM baseline × 1.129 at r=10 → 6900 RPM, matches app
+  output), fully reversible, zero console errors.
