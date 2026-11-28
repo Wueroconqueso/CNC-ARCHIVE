@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   WORKPIECE_MATERIALS,
   TOOL_MATERIALS,
@@ -80,6 +80,7 @@ export default function SpeedFeedTab() {
       return {
         sfm: point.sfm,
         ipt: point.ipt,
+        flutes: point.flutes,
         sfmRange: null,
         iptRange: null,
         note: `Exact published value for ${FRACTION_LABELS[nearest] || nearest}" dia — ${preset.source}`,
@@ -98,6 +99,14 @@ export default function SpeedFeedTab() {
       note,
     };
   }, [preset, diameter, workpieceMaterial, toolMaterial, coating]);
+
+  // Garr's chart recommends a different flute count depending on diameter
+  // (3FL under 5/16", 5FL at 5/16" and up) — keep it in sync as the user
+  // changes diameter while this preset is active.
+  useEffect(() => {
+    if (suggestion.flutes != null) setFlutes(String(suggestion.flutes));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suggestion.flutes]);
 
   const d = numOrNull(diameter);
   const rdocVal = numOrNull(rdoc);
