@@ -57,6 +57,7 @@ export default function SpeedFeedTab() {
   const [operation, setOperation] = useState("Slotting");
   const [rdoc, setRdoc] = useState("");
   const [adoc, setAdoc] = useState("");
+  const [aggression, setAggression] = useState(0.5); // 0 = most conservative, 1 = most aggressive
 
   const preset = TOOL_PRESETS.find((p) => p.id === presetId) || TOOL_PRESETS[0];
 
@@ -100,6 +101,29 @@ export default function SpeedFeedTab() {
     };
   }, [preset, diameter, workpieceMaterial, toolMaterial, coating]);
 
+  // The dial moves the suggested SFM/IPT between conservative and aggressive.
+  // A real published range (manual material pick) gets dialed across its own
+  // low-high span. A manufacturer chart only gives one exact number, so it
+  // gets a ±20% band around that number instead — the same convention Garr's
+  // own calculator uses for its "Finetune Results" sliders.
+  const AGGRESSION_BAND = 0.2;
+  const dialed = useMemo(() => {
+    const lerp = (lo, hi) => lo + (hi - lo) * aggression;
+    if (suggestion.sfmRange) {
+      return {
+        sfm: lerp(suggestion.sfmRange[0], suggestion.sfmRange[1]),
+        ipt: lerp(suggestion.iptRange[0], suggestion.iptRange[1]),
+        hasRealRange: true,
+      };
+    }
+    const factor = 1 - AGGRESSION_BAND + 2 * AGGRESSION_BAND * aggression; // 0.8x .. 1.2x
+    return {
+      sfm: suggestion.sfm * factor,
+      ipt: suggestion.ipt * factor,
+      hasRealRange: false,
+    };
+  }, [suggestion, aggression]);
+
   // Garr's chart recommends a different flute count depending on diameter
   // (3FL under 5/16", 5FL at 5/16" and up) — keep it in sync as the user
   // changes diameter while this preset is active.
@@ -117,21 +141,21 @@ export default function SpeedFeedTab() {
   const thinningFactor = chipThinningFactor(rdocVal, d);
 
   const solved = useMemo(() => {
-    const baseIpt = numOrNull(iptInput) ?? suggestion.ipt;
+    const baseIpt = numOrNull(iptInput) ?? dialed.ipt;
     const effectiveIpt = thinningFactor && baseIpt != null ? baseIpt * thinningFactor : baseIpt;
     const knowns = {
       diameter: d,
       flutes: numOrNull(flutes),
-      sfm: numOrNull(sfmInput) ?? suggestion.sfm,
+      sfm: numOrNull(sfmInput) ?? dialed.sfm,
       rpm: numOrNull(rpmInput),
       ipt: effectiveIpt,
       ipm: numOrNull(ipmInput),
     };
     return solveSpeedsAndFeeds(knowns);
-  }, [d, flutes, sfmInput, rpmInput, iptInput, ipmInput, suggestion, thinningFactor]);
+  }, [d, flutes, sfmInput, rpmInput, iptInput, ipmInput, dialed, thinningFactor]);
 
   const opSuggestion = OPERATIONS[operation];
-  const baseIptForDisplay = numOrNull(iptInput) ?? suggestion.ipt;
+  const baseIptForDisplay = numOrNull(iptInput) ?? dialed.ipt;
 
   return (
     <div>
@@ -213,7 +237,7 @@ export default function SpeedFeedTab() {
             step="1"
             value={sfmInput}
             onChange={(e) => setSfmInput(e.target.value)}
-            placeholder={`e.g. ${fmt(suggestion.sfm)} (suggested)`}
+            placeholder={`e.g. ${fmt(dialed.sfm)} (dialed)`}
             style={inputStyle}
           />
           <div style={hintStyle}>
@@ -226,7 +250,7 @@ export default function SpeedFeedTab() {
             step="0.0001"
             value={iptInput}
             onChange={(e) => setIptInput(e.target.value)}
-            placeholder={`e.g. ${fmt(suggestion.ipt, 4)} (suggested)`}
+            placeholder={`e.g. ${fmt(dialed.ipt, 4)} (dialed)`}
             style={inputStyle}
           />
           <div style={hintStyle}>
@@ -247,6 +271,29 @@ export default function SpeedFeedTab() {
         {/* RESULTS CARD */}
         <div style={{ flex: "1 1 220px", background: "white", border: "1px solid #e5e7eb", borderRadius: 8, padding: 16 }}>
           <h3 style={{ marginTop: 0 }}>Results</h3>
+
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#666", marginBottom: 2 }}>
+              <span>Conservative</span>
+              <span>Aggressive</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={aggression}
+              onChange={(e) => setAggression(parseFloat(e.target.value))}
+              style={{ width: "100%" }}
+            />
+            <div style={hintStyle}>
+              Dialed to {fmt(dialed.sfm)} SFM / {fmt(dialed.ipt, 4)} in/tooth —{" "}
+              {dialed.hasRealRange
+                ? `${Math.round(aggression * 100)}% of the way from ${fmt(suggestion.sfmRange[0])} to ${fmt(suggestion.sfmRange[1])} SFM`
+                : `±20% nudge around the published ${fmt(suggestion.sfm)} SFM baseline`}
+              . Used only where SFM/IPT below are left blank.
+            </div>
+          </div>
 
           <div style={{ marginBottom: 16 }}>
             <div style={{ fontSize: 13, color: "#666" }}>Spindle Speed</div>
