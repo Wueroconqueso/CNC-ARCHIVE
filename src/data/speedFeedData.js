@@ -55,6 +55,8 @@ export const TOOL_PRESETS = [
   {
     id: "garr_tisinos_steel",
     label: "Garr — TISINOS-PRO coated carbide (Steel)",
+    brand: "Garr",
+    materialLabel: "Steel (1018)",
     toolMaterial: "Carbide",
     coating: "TISINOS-PRO (Garr)",
     workpieceMaterial: "Mild Steel (1018)",
@@ -76,6 +78,8 @@ export const TOOL_PRESETS = [
   {
     id: "garr_tisinos_303",
     label: "Garr — TISINOS-PRO coated carbide (303 Stainless)",
+    brand: "Garr",
+    materialLabel: "Stainless Steel (303)",
     toolMaterial: "Carbide",
     coating: "TISINOS-PRO (Garr)",
     workpieceMaterial: "Stainless Steel (303)",
@@ -97,6 +101,8 @@ export const TOOL_PRESETS = [
   {
     id: "garr_tisinos_304",
     label: "Garr — TISINOS-PRO coated carbide (304 Stainless)",
+    brand: "Garr",
+    materialLabel: "Stainless Steel (304)",
     toolMaterial: "Carbide",
     coating: "TISINOS-PRO (Garr)",
     workpieceMaterial: "Stainless Steel (304/316)",
@@ -118,6 +124,8 @@ export const TOOL_PRESETS = [
   {
     id: "yg1_alupower_wrought",
     label: "YG-1 ALU-POWER HPC, 3-flute — Aluminum (wrought)",
+    brand: "YG-1",
+    materialLabel: "Aluminum (wrought — 6061/7075 etc.)",
     toolMaterial: "Carbide",
     coating: "Uncoated",
     flutes: 3,
@@ -139,6 +147,8 @@ export const TOOL_PRESETS = [
   {
     id: "yg1_alupower_cast",
     label: "YG-1 ALU-POWER HPC, 3-flute — Aluminum (cast alloy)",
+    brand: "YG-1",
+    materialLabel: "Aluminum (cast alloy)",
     toolMaterial: "Carbide",
     coating: "Uncoated",
     flutes: 3,

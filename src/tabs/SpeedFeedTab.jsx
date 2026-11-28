@@ -9,6 +9,8 @@ import {
 } from "../data/speedFeedData";
 import { solveSpeedsAndFeeds, chipThinningFactor } from "../sfSolver";
 
+const BRANDS = [...new Set(TOOL_PRESETS.filter((p) => p.brand).map((p) => p.brand))];
+
 const FRACTION_LABELS = {
   0.125: "1/8",
   0.1875: "3/16",
@@ -44,6 +46,7 @@ const cardStyle = { flex: "1 1 280px", background: "#f9fafb", border: "1px solid
 const hintStyle = { fontSize: 12, color: "#888", marginTop: 4 };
 
 export default function SpeedFeedTab() {
+  const [brand, setBrand] = useState("custom");
   const [presetId, setPresetId] = useState("custom");
   const [diameter, setDiameter] = useState("0.5");
   const [flutes, setFlutes] = useState("2");
@@ -60,6 +63,7 @@ export default function SpeedFeedTab() {
   const [aggression, setAggression] = useState(0.5); // 0 = most conservative, 1 = most aggressive
 
   const preset = TOOL_PRESETS.find((p) => p.id === presetId) || TOOL_PRESETS[0];
+  const presetsForBrand = TOOL_PRESETS.filter((p) => p.brand === brand);
 
   function handlePresetChange(id) {
     setPresetId(id);
@@ -70,6 +74,16 @@ export default function SpeedFeedTab() {
     if (p.flutes) setFlutes(String(p.flutes));
     if (p.workpieceMaterial) setWorkpieceMaterial(p.workpieceMaterial);
     if (p.operation) setOperation(p.operation);
+  }
+
+  function handleBrandChange(newBrand) {
+    setBrand(newBrand);
+    if (newBrand === "custom") {
+      handlePresetChange("custom");
+      return;
+    }
+    const first = TOOL_PRESETS.find((p) => p.brand === newBrand);
+    if (first) handlePresetChange(first.id);
   }
 
   // What SFM/IPT to suggest, given the current tool + material setup.
@@ -170,14 +184,28 @@ export default function SpeedFeedTab() {
         <div style={cardStyle}>
           <h3 style={{ marginTop: 0 }}>Tool</h3>
 
-          <label style={labelStyle}>Common Tool Preset</label>
-          <select value={presetId} onChange={(e) => handlePresetChange(e.target.value)} style={inputStyle}>
-            {TOOL_PRESETS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
+          <label style={labelStyle}>Common Tool Preset — Brand</label>
+          <select value={brand} onChange={(e) => handleBrandChange(e.target.value)} style={inputStyle}>
+            <option value="custom">— Custom (no preset) —</option>
+            {BRANDS.map((b) => (
+              <option key={b} value={b}>
+                {b}
               </option>
             ))}
           </select>
+
+          {brand !== "custom" && (
+            <>
+              <label style={labelStyle}>Material Being Cut</label>
+              <select value={presetId} onChange={(e) => handlePresetChange(e.target.value)} style={inputStyle}>
+                {presetsForBrand.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.materialLabel || p.label}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
 
           <label style={labelStyle}>Tool Diameter (in)</label>
           <input type="number" step="0.001" value={diameter} onChange={(e) => setDiameter(e.target.value)} style={inputStyle} />
