@@ -2,19 +2,29 @@
 // Workpiece ranges are general starting points, not gospel — always confirm
 // against your tool manufacturer's chart and adjust for rigidity/coolant.
 
+// unitPower = "unit horsepower" (Kp), the HP needed to remove 1 in³/min of
+// that material at full spindle efficiency (Machinery's Handbook convention).
+// Published tables vary nearly 2x by hardness/condition, so these are
+// representative middle-of-range figures, not a guarantee — same honesty
+// rule as everything else here: a sanity check, not gospel.
 export const WORKPIECE_MATERIALS = {
-  "Aluminum (6061 / wrought)": { sfm: [600, 1000], ipt: [0.003, 0.006] },
-  "Aluminum (cast alloy)": { sfm: [400, 900], ipt: [0.0015, 0.005] },
-  "Mild Steel (1018)": { sfm: [300, 450], ipt: [0.002, 0.004] },
-  "Alloy Steel (4140)": { sfm: [250, 400], ipt: [0.0015, 0.0035] },
-  "Stainless Steel (304/316)": { sfm: [120, 220], ipt: [0.001, 0.0025] },
-  "Stainless Steel (303)": { sfm: [150, 250], ipt: [0.0012, 0.003] },
-  "Cast Iron": { sfm: [250, 400], ipt: [0.003, 0.006] },
-  "Brass": { sfm: [500, 800], ipt: [0.003, 0.006] },
-  "Tool Steel (hardened 40-55 HRc)": { sfm: [80, 180], ipt: [0.0008, 0.002] },
-  "Titanium": { sfm: [60, 120], ipt: [0.001, 0.002] },
-  "Delrin / Acetal (plastic)": { sfm: [400, 700], ipt: [0.003, 0.006] },
+  "Aluminum (6061 / wrought)": { sfm: [600, 1000], ipt: [0.003, 0.006], unitPower: 0.3 },
+  "Aluminum (cast alloy)": { sfm: [400, 900], ipt: [0.0015, 0.005], unitPower: 0.3 },
+  "Mild Steel (1018)": { sfm: [300, 450], ipt: [0.002, 0.004], unitPower: 1.1 },
+  "Alloy Steel (4140)": { sfm: [250, 400], ipt: [0.0015, 0.0035], unitPower: 1.2 },
+  "Stainless Steel (304/316)": { sfm: [120, 220], ipt: [0.001, 0.0025], unitPower: 1.3 },
+  "Stainless Steel (303)": { sfm: [150, 250], ipt: [0.0012, 0.003], unitPower: 1.0 },
+  "Cast Iron": { sfm: [250, 400], ipt: [0.003, 0.006], unitPower: 0.8 },
+  "Brass": { sfm: [500, 800], ipt: [0.003, 0.006], unitPower: 0.6 },
+  "Tool Steel (hardened 40-55 HRc)": { sfm: [80, 180], ipt: [0.0008, 0.002], unitPower: 1.8 },
+  "Titanium": { sfm: [60, 120], ipt: [0.001, 0.002], unitPower: 1.0 },
+  "Delrin / Acetal (plastic)": { sfm: [400, 700], ipt: [0.003, 0.006], unitPower: 0.1 },
 };
+
+// Spindle (mechanical) efficiency: not all motor HP reaches the cutter —
+// belts, gears, bearings all take a cut. 80% is a commonly cited middle
+// figure for a geared/belted knee mill head.
+export const SPINDLE_EFFICIENCY = 0.8;
 
 export const TOOL_MATERIALS = {
   Carbide: { sfmMultiplier: 1.0 },

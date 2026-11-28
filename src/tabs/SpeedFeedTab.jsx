@@ -5,9 +5,10 @@ import {
   COATINGS,
   OPERATIONS,
   TOOL_PRESETS,
+  SPINDLE_EFFICIENCY,
   nearestChartDiameter,
 } from "../data/speedFeedData";
-import { solveSpeedsAndFeeds, chipThinningFactor } from "../sfSolver";
+import { solveSpeedsAndFeeds, chipThinningFactor, materialRemovalRate, requiredHorsepower, scallopHeight } from "../sfSolver";
 
 const BRANDS = [...new Set(TOOL_PRESETS.filter((p) => p.brand).map((p) => p.brand))];
 
@@ -61,6 +62,9 @@ export default function SpeedFeedTab() {
   const [rdoc, setRdoc] = useState("");
   const [adoc, setAdoc] = useState("");
   const [aggression, setAggression] = useState(0.5); // 0 = most conservative, 1 = most aggressive
+  const [spindleHp, setSpindleHp] = useState("");
+  const [toolTip, setToolTip] = useState("Square End");
+  const [cornerRadius, setCornerRadius] = useState("");
 
   const preset = TOOL_PRESETS.find((p) => p.id === presetId) || TOOL_PRESETS[0];
   const presetsForBrand = TOOL_PRESETS.filter((p) => p.brand === brand);
@@ -155,6 +159,11 @@ export default function SpeedFeedTab() {
   // feed rate automatically instead of sitting in its own separate note.
   const thinningFactor = chipThinningFactor(rdocVal, d);
 
+  // Scallop height: RDOC doubles as "stepover" for a radiused tool here,
+  // consistent with how it's already used as radial engagement elsewhere.
+  const effectiveRadius = toolTip === "Ball Nose" ? (d ? d / 2 : null) : toolTip === "Corner Radius" ? numOrNull(cornerRadius) : null;
+  const scallop = effectiveRadius != null ? scallopHeight(effectiveRadius, rdocVal) : null;
+
   const solved = useMemo(() => {
     const baseIpt = numOrNull(iptInput) ?? dialed.ipt;
     const effectiveIpt = thinningFactor && baseIpt != null ? baseIpt * thinningFactor : baseIpt;
@@ -171,6 +180,12 @@ export default function SpeedFeedTab() {
 
   const opSuggestion = OPERATIONS[operation];
   const baseIptForDisplay = numOrNull(iptInput) ?? dialed.ipt;
+
+  const workpieceData = WORKPIECE_MATERIALS[workpieceMaterial];
+  const mrr = materialRemovalRate(adocVal, rdocVal, solved.ipm);
+  const hp = mrr != null && workpieceData?.unitPower ? requiredHorsepower(mrr, workpieceData.unitPower, SPINDLE_EFFICIENCY) : null;
+  const spindleHpVal = numOrNull(spindleHp);
+  const hpWarning = hp != null && spindleHpVal != null && hp.atMotor > spindleHpVal;
 
   return (
     <div>
@@ -231,6 +246,26 @@ export default function SpeedFeedTab() {
 
           <label style={labelStyle}>Number of Flutes</label>
           <input type="number" step="1" value={flutes} onChange={(e) => setFlutes(e.target.value)} style={inputStyle} />
+
+          <label style={labelStyle}>Tool Tip</label>
+          <select value={toolTip} onChange={(e) => setToolTip(e.target.value)} style={inputStyle}>
+            <option>Square End</option>
+            <option>Corner Radius</option>
+            <option>Ball Nose</option>
+          </select>
+          {toolTip === "Corner Radius" && (
+            <>
+              <label style={labelStyle}>Corner Radius (in)</label>
+              <input
+                type="number"
+                step="0.001"
+                value={cornerRadius}
+                onChange={(e) => setCornerRadius(e.target.value)}
+                style={inputStyle}
+              />
+            </>
+          )}
+          {toolTip === "Ball Nose" && d && <div style={hintStyle}>Ball radius = {fmt(d / 2, 4)} in (half the tool diameter)</div>}
 
           <label style={labelStyle}>Tool Material</label>
           <select value={toolMaterial} onChange={(e) => setToolMaterial(e.target.value)} style={inputStyle}>
@@ -354,6 +389,10 @@ export default function SpeedFeedTab() {
             it's conventional to run it quicker — generic guidance, not manufacturer-specific).
           </div>
 
+          <label style={labelStyle}>Spindle Horsepower (optional)</label>
+          <input type="number" step="0.1" value={spindleHp} onChange={(e) => setSpindleHp(e.target.value)} style={inputStyle} />
+          <div style={hintStyle}>Enter your machine's rated motor HP to get a stall warning below, once ADOC/RDOC are filled in.</div>
+
           <label style={labelStyle}>ADOC — Axial Depth of Cut (in)</label>
           <input
             type="number"
@@ -386,10 +425,37 @@ export default function SpeedFeedTab() {
               </div>
             </div>
           )}
-          <div style={hintStyle}>
-            ADOC is informational only right now — it doesn't feed into any calculation here (axial depth affects horsepower/
-            deflection, not chip load directly).
-          </div>
+          {mrr != null && (
+            <div style={{ marginTop: 12, paddingTop: 8, borderTop: "1px solid #e5e7eb" }}>
+              <div style={{ fontSize: 13, color: "#666" }}>Material Removal Rate</div>
+              <div style={{ fontSize: 18, fontWeight: "bold" }}>{fmt(mrr, 3)} in³/min</div>
+              {hp && (
+                <div style={{ fontSize: 13, marginTop: 4, color: hpWarning ? "#dc2626" : "#444" }}>
+                  Needs ~{fmt(hp.atMotor, 2)} HP at the motor ({fmt(hp.atCutter, 2)} HP at the cutter,{" "}
+                  {Math.round(SPINDLE_EFFICIENCY * 100)}% spindle efficiency assumed)
+                  {hpWarning && (
+                    <>
+                      {" "}
+                      — <b>likely more than your {fmt(spindleHpVal, 1)} HP spindle can deliver. Back off depth or feed.</b>
+                    </>
+                  )}
+                </div>
+              )}
+              <div style={hintStyle}>
+                Unit power for {workpieceMaterial}: {workpieceData?.unitPower ?? "—"} HP/in³/min (Machinery's Handbook
+                convention — representative, not exact; published figures vary roughly 2× by hardness/condition).
+              </div>
+            </div>
+          )}
+
+          {scallop != null && (
+            <div style={{ marginTop: 12, paddingTop: 8, borderTop: "1px solid #e5e7eb" }}>
+              <div style={{ fontSize: 13, color: "#666" }}>Scallop Height ({toolTip}, RDOC used as stepover)</div>
+              <div style={{ fontSize: 18, fontWeight: "bold" }}>
+                {fmt(scallop * 1000, 2)} thou ({fmt(scallop, 5)} in)
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

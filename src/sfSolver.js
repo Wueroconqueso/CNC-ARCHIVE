@@ -44,3 +44,29 @@ export function chipThinningFactor(rdoc, diameter) {
   if (term <= 0) return null;
   return 1 / Math.sqrt(term);
 }
+
+// Material Removal Rate: axial depth x radial depth x feed rate (in³/min).
+export function materialRemovalRate(adoc, rdoc, ipm) {
+  if (!adoc || !rdoc || !ipm || adoc <= 0 || rdoc <= 0 || ipm <= 0) return null;
+  return adoc * rdoc * ipm;
+}
+
+// Required horsepower: Machinery's Handbook convention. unitPower (Kp) is
+// the HP needed to remove 1 in³/min of a given material at full spindle
+// efficiency; dividing by efficiency gives the HP the MOTOR actually needs
+// to deliver (belts/gears/bearings all take a cut before power reaches the
+// cutter).
+export function requiredHorsepower(mrr, unitPower, efficiency) {
+  if (!mrr || !unitPower || !efficiency || mrr <= 0 || unitPower <= 0 || efficiency <= 0) return null;
+  const atCutter = mrr * unitPower;
+  return { atCutter, atMotor: atCutter / efficiency };
+}
+
+// Exact scallop (cusp) height left between adjacent passes of a radiused
+// (ball nose or corner-radius) tool: h = R - sqrt(R^2 - (stepover/2)^2).
+// A commonly-copied approximation (stepover^2 / (2*diameter)) is off by 2x —
+// this is the real geometry, not that shortcut.
+export function scallopHeight(radius, stepover) {
+  if (!radius || !stepover || radius <= 0 || stepover <= 0 || stepover > 2 * radius) return null;
+  return radius - Math.sqrt(radius ** 2 - (stepover / 2) ** 2);
+}
