@@ -26,10 +26,26 @@ export const TOOL_MATERIALS = {
 // specific manufacturer's published numbers, unless noted otherwise.
 export const COATINGS = {
   Uncoated: { sfmMultiplier: 1.0, bestFor: "General purpose, especially non-ferrous" },
-  TiN: { sfmMultiplier: 1.15, bestFor: "General purpose, low heat resistance, good lubricity" },
-  TiCN: { sfmMultiplier: 1.25, bestFor: "Aluminum, brass, bronze — good abrasion resistance" },
-  TiAlN: { sfmMultiplier: 1.4, bestFor: "Steels, stainless, cast iron, up to ~40 HRc" },
-  AlTiN: { sfmMultiplier: 1.45, bestFor: "Hard materials >38 HRc, titanium, Inconel" },
+  TiN: {
+    sfmMultiplier: 1.3,
+    bestFor: "General purpose, low heat resistance, good lubricity",
+    note: "Kennametal's own published ceiling (\"20-30% higher speeds than uncoated\") — their best-case figure, not a conservative average. If your setup isn't fully rigid or well-coolant-fed, dial back toward Conservative.",
+  },
+  TiCN: {
+    sfmMultiplier: 1.5,
+    bestFor: "Aluminum, brass, bronze — good abrasion resistance",
+    note: "Kennametal's own published ceiling (\"up to 50% higher speeds than uncoated\") — their best-case figure, not a conservative average. If your setup isn't fully rigid or well-coolant-fed, dial back toward Conservative.",
+  },
+  TiAlN: {
+    sfmMultiplier: 2.0,
+    bestFor: "Steels, stainless, cast iron, up to ~40 HRc",
+    note: "Kennametal's own published ceiling (\"up to 100% higher speeds than uncoated\") — their best-case figure, not a conservative average. If your setup isn't fully rigid or well-coolant-fed, dial back toward Conservative.",
+  },
+  AlTiN: {
+    sfmMultiplier: 2.05,
+    bestFor: "Hard materials >38 HRc, titanium, Inconel",
+    note: "No published ceiling found for AlTiN specifically — kept proportionally above TiAlN's published ceiling, same gap as before. Treat as an estimate.",
+  },
   "TISINOS-PRO (Garr)": {
     sfmMultiplier: 1.35,
     bestFor: "Garr's general-purpose high-performance coating",
