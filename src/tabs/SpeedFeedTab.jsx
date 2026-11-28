@@ -121,22 +121,23 @@ export default function SpeedFeedTab() {
   // gets a ±20% band around that number instead — the same convention Garr's
   // own calculator uses for its "Finetune Results" sliders.
   const AGGRESSION_BAND = 0.2;
+  const opMultiplier = OPERATIONS[operation]?.sfmMultiplier ?? 1.0;
   const dialed = useMemo(() => {
     const lerp = (lo, hi) => lo + (hi - lo) * aggression;
     if (suggestion.sfmRange) {
       return {
-        sfm: lerp(suggestion.sfmRange[0], suggestion.sfmRange[1]),
+        sfm: lerp(suggestion.sfmRange[0], suggestion.sfmRange[1]) * opMultiplier,
         ipt: lerp(suggestion.iptRange[0], suggestion.iptRange[1]),
         hasRealRange: true,
       };
     }
     const factor = 1 - AGGRESSION_BAND + 2 * AGGRESSION_BAND * aggression; // 0.8x .. 1.2x
     return {
-      sfm: suggestion.sfm * factor,
+      sfm: suggestion.sfm * factor * opMultiplier,
       ipt: suggestion.ipt * factor,
       hasRealRange: false,
     };
-  }, [suggestion, aggression]);
+  }, [suggestion, aggression, opMultiplier]);
 
   // Garr's chart recommends a different flute count depending on diameter
   // (3FL under 5/16", 5FL at 5/16" and up) — keep it in sync as the user
@@ -319,7 +320,8 @@ export default function SpeedFeedTab() {
               {dialed.hasRealRange
                 ? `${Math.round(aggression * 100)}% of the way from ${fmt(suggestion.sfmRange[0])} to ${fmt(suggestion.sfmRange[1])} SFM`
                 : `±20% nudge around the published ${fmt(suggestion.sfm)} SFM baseline`}
-              . Used only where SFM/IPT below are left blank.
+              {opMultiplier !== 1 && ` × ${opMultiplier.toFixed(2)} for ${operation} engagement`}. Used only where SFM/IPT below
+              are left blank.
             </div>
           </div>
 
@@ -346,6 +348,10 @@ export default function SpeedFeedTab() {
           </select>
           <div style={hintStyle}>
             Typical for this operation: Ap (axial) ~{opSuggestion.apOfD}×D, Ae (radial) ~{opSuggestion.aeOfD}×D
+          </div>
+          <div style={hintStyle}>
+            SFM multiplier: {opSuggestion.sfmMultiplier.toFixed(2)}× vs. a full slot (lighter engagement sheds heat faster, so
+            it's conventional to run it quicker — generic guidance, not manufacturer-specific).
           </div>
 
           <label style={labelStyle}>ADOC — Axial Depth of Cut (in)</label>

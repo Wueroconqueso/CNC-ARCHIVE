@@ -41,11 +41,15 @@ export const COATINGS = {
   "Diamond (CVD)": { sfmMultiplier: 1.5, bestFor: "Composites, graphite, fiberglass" },
 };
 
+// sfmMultiplier is generic machining-industry guidance (not manufacturer
+// data), relative to Slotting = full radial engagement = the baseline
+// every chart preset's published numbers assume. Lighter engagement sheds
+// heat faster, so it's conventional to run those passes faster.
 export const OPERATIONS = {
-  Slotting: { apOfD: 1.0, aeOfD: 1.0 },
-  "Side Cutting": { apOfD: 1.5, aeOfD: 0.5 },
-  "Side Cutting (HSM, light radial)": { apOfD: 2.0, aeOfD: 0.05 },
-  "Profiling / Finishing": { apOfD: 0.1, aeOfD: 0.2 },
+  Slotting: { apOfD: 1.0, aeOfD: 1.0, sfmMultiplier: 1.0 },
+  "Side Cutting": { apOfD: 1.5, aeOfD: 0.5, sfmMultiplier: 1.1 },
+  "Side Cutting (HSM, light radial)": { apOfD: 2.0, aeOfD: 0.05, sfmMultiplier: 1.4 },
+  "Profiling / Finishing": { apOfD: 0.1, aeOfD: 0.2, sfmMultiplier: 1.25 },
 };
 
 // Diameter-indexed charts are real published manufacturer data (not estimates).
