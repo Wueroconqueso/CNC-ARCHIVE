@@ -5,6 +5,7 @@ import { getActiveName } from "./identity";
 import HomeTab from "./tabs/HomeTab";
 import EquationsTab from "./tabs/EquationsTab";
 import SpeedFeedTab from "./tabs/SpeedFeedTab";
+import ToolChartsTab from "./tabs/ToolChartsTab";
 import GCodesTab from "./tabs/GCodesTab";
 import MCodesTab from "./tabs/MCodesTab";
 import TappingTab from "./tabs/TappingTab";
@@ -18,6 +19,7 @@ const TAB_COMPONENTS = {
   home: HomeTab,
   equations: EquationsTab,
   speedfeed: SpeedFeedTab,
+  toolcharts: ToolChartsTab,
   gcodes: GCodesTab,
   mcodes: MCodesTab,
   tapping: TappingTab,

@@ -849,3 +849,23 @@ make/model).
   `speed_feed_machines` (new `speed_feed_machines_add_<name>.sql`, same `on conflict`
   upsert pattern) — the table is read live by `wadsworth-chat`, so a DB insert alone is
   enough, no redeploy needed unless the Edge Function code itself changes.
+
+## New "Tool Charts" tab — browse the manufacturer charts directly (2026-11-30)
+Isaac wanted to view the tool manufacturer charts (the same data the Speed & Feed
+Calculator's brand presets use) in the app itself, rather than only through the
+calculator. Added `src/tabs/ToolChartsTab.jsx`, registered as `toolcharts` in
+`Sidebar.jsx`/`App.jsx` right under Speed & Feed Calculator.
+- Groups every `TOOL_PRESETS` entry (`speedFeedData.js`, excludes the "custom"
+  placeholder) by brand (Garr, YG-1), each material as a collapsible card — closed by
+  default, same expand/collapse pattern as the Shop Notes/Tricks of the Trade tabs. Each
+  card shows the diameter-indexed SFM/IPT/flutes chart as a real table (fraction label +
+  decimal, e.g. `1/2" (0.5")`), plus the exact `source` citation at the bottom and an
+  amber "Estimate, not manufacturer-published data" flag if `preset.estimated` is set —
+  same honesty convention as the rest of the app, nothing hidden.
+  No separate data source — reads directly from `TOOL_PRESETS`, so it can never drift
+  out of sync with the calculator or with what Wadsworth has access to (same underlying
+  export, just a different view).
+- **Verified live via Playwright**: both brand headings render, the 303 Stainless card
+  expands to show all 9 diameters with the correct real values (confirmed 1/2" row =
+  241 SFM / 0.0014 IPT / 5 flutes, matching the chart), source citation displays
+  correctly, zero console errors. `npx vite build` clean.

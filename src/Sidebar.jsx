@@ -3,6 +3,7 @@ const TABS = [
   { id: "home", label: "Home" },
   { id: "equations", label: "Equations" },
   { id: "speedfeed", label: "Speed & Feed Calculator" },
+  { id: "toolcharts", label: "Tool Charts" },
   { id: "gcodes", label: "G-Codes" },
   { id: "mcodes", label: "M-Codes" },
   { id: "tapping", label: "Tapping" },
