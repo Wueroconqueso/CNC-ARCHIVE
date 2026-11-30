@@ -92,7 +92,8 @@ export const TOOL_PRESETS = [
     workpieceMaterial: "Mild Steel (1018)",
     operation: "Slotting",
     source:
-      "Pulled directly from Garr's own Technical Advisor calculator (garrtool.com/calc) on 2026-11-26 — not an estimate. Material: 1018 Cold Drawn (120 HBW / 70 KSI). Toolpath: Full Slot (Power-Milling), i.e. Ap=0.5xD axial, Ae=1.0xD radial (full slot). Machine: CAT40V spindle, ER collet, 5/10 rigidity, 18000 RPM / 800 IPM machine limits (Garr's own defaults). Flute count is Garr's own per-diameter recommendation (3FL under 5/16\", 5FL at 5/16\" and up) — the calculator auto-sets it when you pick this preset. Earlier attempts to reach this data hit a bot-gate on Garr's PDF downloads and assumed their calculator was JS-only and unreachable; it turns out a real headless browser gets through fine, since the gate only blocks non-JS requests like curl.",
+      "Pulled directly from Garr's own Technical Advisor calculator (garrtool.com/calc) on 2026-11-26 — not an estimate. Material: 1018 Cold Drawn (120 HBW / 70 KSI). Toolpath: Full Slot (Power-Milling), i.e. Ap=0.5xD axial, Ae=1.0xD radial (full slot). Machine: CAT40V spindle, ER collet, 5/10 rigidity, 18000 RPM / 800 IPM machine limits (Garr's own defaults). Flute count is Garr's own per-diameter recommendation (3FL under 5/16\", 5FL at 5/16\" and up) — the calculator auto-sets it when you pick this preset. Earlier attempts to reach this data hit a bot-gate on Garr's PDF downloads and assumed their calculator was JS-only and unreachable; it turns out a real headless browser gets through fine, since the gate only blocks non-JS requests like curl. Garr does not publish this as a static PDF chart (confirmed 2026-11-30) — the calculator is the only source, so there's no downloadable PDF to link, only the live calculator itself.",
+    calculatorUrl: "https://www.garrtool.com/calc",
     chart: {
       0.125: { sfm: 378, ipt: 0.0004, flutes: 3 },
       0.1875: { sfm: 378, ipt: 0.0006, flutes: 3 },
@@ -115,7 +116,8 @@ export const TOOL_PRESETS = [
     workpieceMaterial: "Stainless Steel (303)",
     operation: "Slotting",
     source:
-      "Pulled directly from Garr's own Technical Advisor calculator (garrtool.com/calc) on 2026-11-26 — not an estimate. Material: 303 Cold Drawn (19 HRC / 78 KSI), the standard free-machining stainless bar condition. Toolpath: Full Slot (Power-Milling). Machine: CAT40V spindle, ER collet, 5/10 rigidity, 18000 RPM / 800 IPM machine limits (Garr's own defaults). Flute count is Garr's own per-diameter recommendation (3FL under 5/16\", 5FL at 5/16\" and up) — auto-set when you pick this preset.",
+      "Pulled directly from Garr's own Technical Advisor calculator (garrtool.com/calc) on 2026-11-26 — not an estimate. Material: 303 Cold Drawn (19 HRC / 78 KSI), the standard free-machining stainless bar condition. Toolpath: Full Slot (Power-Milling). Machine: CAT40V spindle, ER collet, 5/10 rigidity, 18000 RPM / 800 IPM machine limits (Garr's own defaults). Flute count is Garr's own per-diameter recommendation (3FL under 5/16\", 5FL at 5/16\" and up) — auto-set when you pick this preset. Garr does not publish this as a static PDF chart — the calculator is the only source.",
+    calculatorUrl: "https://www.garrtool.com/calc",
     chart: {
       0.125: { sfm: 217, ipt: 0.0003, flutes: 3 },
       0.1875: { sfm: 217, ipt: 0.0005, flutes: 3 },
@@ -138,7 +140,8 @@ export const TOOL_PRESETS = [
     workpieceMaterial: "Stainless Steel (304/316)",
     operation: "Slotting",
     source:
-      "Pulled directly from Garr's own Technical Advisor calculator (garrtool.com/calc) on 2026-11-26 — not an estimate. Material: 304 Solution Annealed (20 HRC / 78 KSI), the standard bar-stock condition (plain 304 has no 'Cold Drawn' option in Garr's database — that's specific to the 304H/304LN sub-grades). Toolpath: Full Slot (Power-Milling). Machine: CAT40V spindle, ER collet, 5/10 rigidity, 18000 RPM / 800 IPM machine limits (Garr's own defaults). Flute count is Garr's own per-diameter recommendation (3FL under 5/16\", 5FL at 5/16\" and up) — auto-set when you pick this preset.",
+      "Pulled directly from Garr's own Technical Advisor calculator (garrtool.com/calc) on 2026-11-26 — not an estimate. Material: 304 Solution Annealed (20 HRC / 78 KSI), the standard bar-stock condition (plain 304 has no 'Cold Drawn' option in Garr's database — that's specific to the 304H/304LN sub-grades). Toolpath: Full Slot (Power-Milling). Machine: CAT40V spindle, ER collet, 5/10 rigidity, 18000 RPM / 800 IPM machine limits (Garr's own defaults). Flute count is Garr's own per-diameter recommendation (3FL under 5/16\", 5FL at 5/16\" and up) — auto-set when you pick this preset. Garr does not publish this as a static PDF chart — the calculator is the only source.",
+    calculatorUrl: "https://www.garrtool.com/calc",
     chart: {
       0.125: { sfm: 217, ipt: 0.0003, flutes: 3 },
       0.1875: { sfm: 217, ipt: 0.0005, flutes: 3 },
@@ -161,7 +164,8 @@ export const TOOL_PRESETS = [
     flutes: 3,
     workpieceMaterial: "Aluminum (6061 / wrought)",
     operation: "Slotting",
-    source: "YG-1's own published ALU-POWER HPC speed & feed chart (yg1usa.com), slotting condition (Ap=1.0D, Ae=1.0D), material N21-22.",
+    source: "YG-1's own published ALU-POWER HPC speed & feed chart (yg1usa.com), slotting condition (Ap=1.0D, Ae=1.0D), material N21-22. Verified 2026-11-30 against the actual PDF (pdftotext extraction) — SFM/IPT values match exactly.",
+    pdfUrl: "https://yg1usa.com/downloads/ALU-POWER%20HPC%20-%20Speed%20and%20Feed.pdf",
     chart: {
       0.125: { sfm: 2000, ipt: 0.001 },
       0.1875: { sfm: 2000, ipt: 0.0015 },
@@ -184,7 +188,8 @@ export const TOOL_PRESETS = [
     flutes: 3,
     workpieceMaterial: "Aluminum (cast alloy)",
     operation: "Slotting",
-    source: "YG-1's own published ALU-POWER HPC speed & feed chart (yg1usa.com), slotting condition (Ap=1.0D, Ae=1.0D), material N23-25.",
+    source: "YG-1's own published ALU-POWER HPC speed & feed chart (yg1usa.com), slotting condition (Ap=1.0D, Ae=1.0D), material N23-25. Verified 2026-11-30 against the actual PDF (pdftotext extraction) — SFM/IPT values match exactly.",
+    pdfUrl: "https://yg1usa.com/downloads/ALU-POWER%20HPC%20-%20Speed%20and%20Feed.pdf",
     chart: {
       0.125: { sfm: 880, ipt: 0.0008 },
       0.1875: { sfm: 880, ipt: 0.0012 },

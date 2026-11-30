@@ -869,3 +869,27 @@ calculator. Added `src/tabs/ToolChartsTab.jsx`, registered as `toolcharts` in
   expands to show all 9 diameters with the correct real values (confirmed 1/2" row =
   241 SFM / 0.0014 IPT / 5 flutes, matching the chart), source citation displays
   correctly, zero console errors. `npx vite build` clean.
+
+### Links to the real manufacturer source (2026-11-30, same day)
+Isaac asked whether there's an actual PDF behind these charts he could view. Checked
+both brands:
+- **YG-1 does publish a real static PDF**: `https://yg1usa.com/downloads/ALU-POWER%20HPC%20-%20Speed%20and%20Feed.pdf`.
+  Fetched it and ran `pdftotext -layout` on the saved file myself (web-fetch couldn't
+  extract text from the compressed PDF stream, same issue as the Kitamura brochure) —
+  confirmed the SFM/IPT numbers in `speedFeedData.js` match this PDF exactly (2000 SFM /
+  .0010-.0100 IPT for wrought N21-22, 880 SFM / .0008-.0070 IPT for cast N23-25, both at
+  the slotting condition). Added `pdfUrl` to both YG-1 presets.
+- **Garr does NOT publish a static PDF** for TISINOS-PRO — searched garrtool.com and
+  third-party tool catalogs, found nothing. Confirms what was already suspected from the
+  prior session's note about hitting a bot-gate on "Garr's PDF downloads" — there was
+  never a real PDF to gate, only the live Technical Advisor calculator
+  (`https://www.garrtool.com/calc`, confirmed still reachable). Added `calculatorUrl` to
+  all three Garr presets instead, and said so plainly in their `source` text (no PDF
+  exists, not "couldn't find it").
+- `ToolChartsTab.jsx` now shows a link under each card's source citation: "View official
+  PDF chart ↗" when `preset.pdfUrl` is set, otherwise "View live calculator (no static
+  PDF published) ↗" when `preset.calculatorUrl` is set. Verified both links render with
+  the correct real URLs via Playwright, zero console errors, `npx vite build` clean.
+- Not wired into Wadsworth/Supabase — `speed_feed_presets` in Supabase still mirrors the
+  old chart-only fields. Wadsworth doesn't know about these links yet; only the frontend
+  tab shows them. Revisit if Isaac wants Wadsworth to be able to cite/link them too.

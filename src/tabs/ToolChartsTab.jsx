@@ -92,6 +92,27 @@ function PresetCard({ preset }) {
           <div style={{ fontSize: 12, color: "#888", marginTop: 12, paddingTop: 10, borderTop: "1px solid #f1f1f1" }}>
             <strong>Source:</strong> {preset.source}
           </div>
+
+          {preset.pdfUrl && (
+            <a
+              href={preset.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-block", marginTop: 10, fontSize: 13, color: "#1e3a8a", fontWeight: "bold" }}
+            >
+              View official PDF chart ↗
+            </a>
+          )}
+          {!preset.pdfUrl && preset.calculatorUrl && (
+            <a
+              href={preset.calculatorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-block", marginTop: 10, fontSize: 13, color: "#1e3a8a", fontWeight: "bold" }}
+            >
+              View live calculator (no static PDF published) ↗
+            </a>
+          )}
         </div>
       )}
     </div>
