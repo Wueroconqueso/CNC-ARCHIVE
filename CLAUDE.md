@@ -934,3 +934,18 @@ landing on a final direction:
   anchor to iterate from, not the earlier realistic-gradient/twisted-point-up version
   explored earlier in the same conversation (abandoned once Isaac pointed at the mood
   board as the real reference).
+
+### Fixed same day: gold trim disappeared on the installed home-screen icon
+After deploying, Isaac reinstalled the PWA and the home-screen icon showed a plain
+navy/black square with no gold trim at all. Cause: `vite.config.js`'s manifest had
+`purpose: 'any maskable'` on both icon entries. "Maskable" tells Android/Chrome it's
+allowed to crop the icon into its own adaptive shape, assuming important content stays
+within the center ~80% "safe zone" — but this design deliberately puts the gold trim
+flush at the very outer edge (per Isaac's explicit "no navy beyond the gold, gold on the
+far outside edge" instruction from earlier in the same logo project), so any safe-zone
+crop chops the entire trim off, leaving just the navy/endmill center. Fixed by changing
+both icons' `purpose` to plain `'any'` (no adaptive masking) in `vite.config.js` — the OS
+now shows the icon exactly as designed, trim included. Verified the built
+`manifest.webmanifest` reflects the change. If Isaac ever wants a true Android adaptive
+icon later, that needs a *separate* `maskable`-purpose image with the trim pulled in to
+fit the safe zone — don't just flip this back to `maskable` on the current image.
