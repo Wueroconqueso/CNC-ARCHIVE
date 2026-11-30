@@ -893,3 +893,44 @@ both brands:
 - Not wired into Wadsworth/Supabase — `speed_feed_presets` in Supabase still mirrors the
   old chart-only fields. Wadsworth doesn't know about these links yet; only the frontend
   tab shows them. Revisit if Isaac wants Wadsworth to be able to cite/link them too.
+
+## New app logo/icon (2026-11-30)
+Isaac wanted a new logo: gold trim, navy main color, gray end mill. Iterated through
+many rounds live (SVG mockups rendered via Playwright screenshots, shown inline) before
+landing on a final direction:
+- Gold trim is the outermost edge of the icon (no navy border beyond it), with a glossy
+  diagonal-shine gradient (dark bronze -> bright gold-white -> dark bronze) rather than
+  flat yellow, so it reads as metallic.
+- Isaac then generated his own mood board of 20 AI-rendered end mill styles externally
+  and picked one (labeled "18" in that board: a flat single-tone gray silhouette with the
+  flutes shown as a bold navy zigzag/twist cutout, smooth rounded-rect "pill" body, no
+  shank distinction) and said to use that **exact image** as the app icon for now,
+  explicitly noting it may change later.
+- The uploaded image (1254x1254 PNG) still had its gold/navy badge frame baked in from
+  the mood-board generator, plus a leftover "18" index label in the top-left corner from
+  being one tile in that board. Flagged this to Isaac before committing (asked via
+  AskUserQuestion) rather than silently altering his chosen image — he confirmed: crop
+  the "18" out, keep everything else exactly as given.
+- Removed the "18" by detecting its bounding box programmatically (scanned for
+  near-white pixels in the top-left quadrant via a Playwright canvas script) and
+  mirror-copying the clean top-right corner over it (the badge frame is symmetric, so
+  this reproduces the gold border/navy background pixel-for-pixel with no hand-painting
+  and no visible seam).
+- Generated all required app icon sizes directly from that cleaned image via a headless
+  Chromium canvas resize (no ImageMagick/rsvg-convert/sharp available on this machine,
+  confirmed): `public/icon-512.png` (512), `public/icon-192.png` (192),
+  `public/apple-touch-icon.png` (180), `public/favicon.png` (64, new file).
+- Switched `index.html`'s favicon link from `/favicon.svg` (old blue/white vector logo)
+  to `/favicon.png` (type `image/png`), and deleted the now-unused `public/icon.svg` and
+  `public/favicon.svg`. The old logo is fully gone from the app.
+- Updated `vite.config.js`'s PWA manifest `theme_color` from the old `#2563eb` (bright
+  blue) to `#0a1f44` (navy, matching the new badge background) so the browser/OS chrome
+  and PWA splash screen match the new branding too.
+- Verified: `npx vite build` clean, icon files confirmed served (HTTP 200) from a live
+  dev server, visually checked at both 512px and 192px (reads clearly at small size).
+- **Revisit later**: Isaac said this is a placeholder he may replace. If a future session
+  picks up logo work again, the mood-board direction (flat single-tone silhouette, bold
+  negative-space flute cutout, pill-shaped body, no separate shank) is the agreed style
+  anchor to iterate from, not the earlier realistic-gradient/twisted-point-up version
+  explored earlier in the same conversation (abandoned once Isaac pointed at the mood
+  board as the real reference).
