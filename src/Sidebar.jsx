@@ -1,3 +1,5 @@
+import { colors } from "./theme";
+
 const TABS = [
   { id: "wadsworth", label: "AI Assistant (Wadsworth)" },
   { id: "home", label: "Home" },
@@ -18,13 +20,14 @@ export default function Sidebar({ active, onSelect }) {
       style={{
         width: 220,
         height: "100%",
-        background: "white",
+        background: colors.surface,
         padding: "60px 8px 16px",
         boxSizing: "border-box",
         overflowY: "auto",
+        borderRight: `1px solid ${colors.border}`,
       }}
     >
-      <div style={{ fontWeight: "bold", fontSize: 14, padding: "0 8px 12px", color: "#888" }}>
+      <div style={{ fontWeight: "bold", fontSize: 14, padding: "0 8px 12px", color: colors.gold, letterSpacing: 0.5 }}>
         CNC ARCHIVE
       </div>
       {TABS.map((tab) => (
@@ -41,8 +44,9 @@ export default function Sidebar({ active, onSelect }) {
             border: "none",
             cursor: "pointer",
             fontSize: 14,
-            background: active === tab.id ? "#1e3a8a" : "transparent",
-            color: active === tab.id ? "white" : "#333",
+            background: active === tab.id ? colors.gold : "transparent",
+            color: active === tab.id ? colors.bg : colors.textPrimary,
+            fontWeight: active === tab.id ? "bold" : "normal",
           }}
         >
           {tab.label}

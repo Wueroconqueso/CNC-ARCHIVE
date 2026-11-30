@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { SUPABASE_URL, SUPABASE_KEY } from "../supabase";
+import { colors } from "../theme";
 
 const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/wadsworth-chat`;
 
@@ -61,11 +62,11 @@ export default function WadsworthTab({ name }) {
         style={{
           flex: 1,
           overflowY: "auto",
-          border: "1px solid #e5e7eb",
+          border: `1px solid ${colors.border}`,
           borderRadius: 8,
           padding: 16,
           marginBottom: 12,
-          background: "#f9fafb",
+          background: colors.surface,
           minHeight: 300,
         }}
       >
@@ -85,16 +86,17 @@ export default function WadsworthTab({ name }) {
                 borderRadius: 10,
                 fontSize: 14,
                 whiteSpace: "pre-wrap",
-                background: m.role === "user" ? "#1e3a8a" : "white",
-                color: m.role === "user" ? "white" : "#333",
-                border: m.role === "user" ? "none" : "1px solid #e5e7eb",
+                background: m.role === "user" ? colors.gold : colors.surfaceRaised,
+                color: m.role === "user" ? colors.bg : colors.textPrimary,
+                fontWeight: m.role === "user" ? "bold" : "normal",
+                border: m.role === "user" ? "none" : `1px solid ${colors.border}`,
               }}
             >
               {m.text}
             </div>
           </div>
         ))}
-        {sending && <div style={{ fontSize: 13, color: "#999" }}>Wadsworth is thinking...</div>}
+        {sending && <div style={{ fontSize: 13, color: colors.textSecondary }}>Wadsworth is thinking...</div>}
         <div ref={bottomRef} />
       </div>
 
@@ -109,11 +111,13 @@ export default function WadsworthTab({ name }) {
             flex: 1,
             padding: 10,
             borderRadius: 6,
-            border: "1px solid #ccc",
+            border: `1px solid ${colors.border}`,
             fontSize: 14,
             resize: "none",
             fontFamily: "inherit",
             boxSizing: "border-box",
+            background: colors.surface,
+            color: colors.textPrimary,
           }}
         />
         <button
@@ -121,8 +125,9 @@ export default function WadsworthTab({ name }) {
           disabled={sending}
           style={{
             padding: "0 20px",
-            background: "#1e3a8a",
-            color: "white",
+            background: colors.gold,
+            color: colors.bg,
+            fontWeight: "bold",
             border: "none",
             borderRadius: 6,
             cursor: "pointer",

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../supabase";
+import { colors } from "../theme";
 
 export default function MCodesTab() {
   const [mcodes, setMcodes] = useState([]);
@@ -23,19 +24,19 @@ export default function MCodesTab() {
   return (
     <div>
       <h1 style={{ fontSize: 28, fontWeight: "bold", marginBottom: 4 }}>M-Codes</h1>
-      <p style={{ color: "#666", marginBottom: 24 }}>
+      <p style={{ color: colors.textSecondary, marginBottom: 24 }}>
         Common milling M-codes. Core set is standard, but always check your specific control's manual.
       </p>
-      {loading && <p style={{ color: "#999", fontSize: 14 }}>Loading...</p>}
+      {loading && <p style={{ color: colors.textSecondary, fontSize: 14 }}>Loading...</p>}
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {mcodes.map((m) => (
-          <div key={m.code} style={{ background: "white", border: "1px solid #e5e7eb", borderRadius: 8, padding: 16 }}>
+          <div key={m.code} style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 8, padding: 16 }}>
             <div style={{ display: "flex", gap: 10, alignItems: "baseline", marginBottom: 6 }}>
               <span
                 style={{
                   fontFamily: "ui-monospace, Consolas, monospace",
-                  background: "#eff6ff",
-                  color: "#1e3a8a",
+                  background: colors.surfaceInfo,
+                  color: colors.goldLight,
                   padding: "2px 10px",
                   borderRadius: 12,
                   fontSize: 14,
@@ -45,8 +46,8 @@ export default function MCodesTab() {
                 {m.code}
               </span>
             </div>
-            <p style={{ margin: "0 0 6px", fontSize: 14, color: "#333" }}>{m.definition}</p>
-            <p style={{ margin: 0, fontSize: 13, color: "#999" }}>Example: {m.example}</p>
+            <p style={{ margin: "0 0 6px", fontSize: 14, color: colors.textPrimary }}>{m.definition}</p>
+            <p style={{ margin: 0, fontSize: 13, color: colors.textSecondary }}>Example: {m.example}</p>
           </div>
         ))}
       </div>

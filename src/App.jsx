@@ -13,6 +13,7 @@ import WadsworthTab from "./tabs/WadsworthTab";
 import MastercamTab from "./tabs/MastercamTab";
 import ShopNotesTab from "./tabs/ShopNotesTab";
 import TricksOfTheTradeTab from "./tabs/TricksOfTheTradeTab";
+import { colors } from "./theme";
 
 const TAB_COMPONENTS = {
   wadsworth: WadsworthTab,
@@ -40,7 +41,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ position: "relative", flex: 1, minHeight: 0, textAlign: "left", fontFamily: "sans-serif", overflow: "hidden" }}>
+    <div style={{ position: "relative", flex: 1, minHeight: 0, textAlign: "left", fontFamily: "sans-serif", overflow: "hidden", background: colors.bg, color: colors.textPrimary }}>
       <button
         onClick={() => setSidebarOpen((v) => !v)}
         aria-label="Toggle menu"
@@ -55,15 +56,15 @@ export default function App() {
           alignItems: "center",
           justifyContent: "center",
           borderRadius: 6,
-          border: "1px solid #ccc",
-          background: "white",
+          border: `1px solid ${colors.border}`,
+          background: colors.surface,
           cursor: "pointer",
         }}
       >
         <svg width="18" height="14" viewBox="0 0 18 14" fill="none">
-          <rect width="18" height="2" rx="1" fill="#D4AF37" />
-          <rect y="6" width="18" height="2" rx="1" fill="#D4AF37" />
-          <rect y="12" width="18" height="2" rx="1" fill="#D4AF37" />
+          <rect width="18" height="2" rx="1" fill={colors.gold} />
+          <rect y="6" width="18" height="2" rx="1" fill={colors.gold} />
+          <rect y="12" width="18" height="2" rx="1" fill={colors.gold} />
         </svg>
       </button>
 

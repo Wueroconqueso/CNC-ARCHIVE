@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../supabase";
+import { colors } from "../theme";
 
 export default function ShopNotesTab() {
   const [categories, setCategories] = useState([]);
@@ -75,7 +76,7 @@ export default function ShopNotesTab() {
   return (
     <div>
       <h1 style={{ fontSize: 28, fontWeight: "bold", marginBottom: 4 }}>Shop Notes</h1>
-      <p style={{ color: "#666", marginBottom: 16 }}>
+      <p style={{ color: colors.textSecondary, marginBottom: 16 }}>
         Your own categories. Create one below, then tell me what to put in it.
       </p>
 
@@ -91,16 +92,18 @@ export default function ShopNotesTab() {
             padding: "10px 12px",
             marginBottom: 16,
             borderRadius: 8,
-            border: "1px solid #e5e7eb",
+            border: `1px solid ${colors.border}`,
             fontSize: 14,
+            background: colors.surface,
+            color: colors.textPrimary,
           }}
         />
       )}
 
-      {loading && <p style={{ color: "#999", fontSize: 14 }}>Loading...</p>}
+      {loading && <p style={{ color: colors.textSecondary, fontSize: 14 }}>Loading...</p>}
 
       {!loading && categories.length === 0 && !adding && (
-        <p style={{ color: "#999", fontSize: 14, marginBottom: 16 }}>No categories yet.</p>
+        <p style={{ color: colors.textSecondary, fontSize: 14, marginBottom: 16 }}>No categories yet.</p>
       )}
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16 }}>
@@ -108,7 +111,7 @@ export default function ShopNotesTab() {
           const items = byCategory[cat.name] || [];
           const isOpen = q.length > 0 ? items.length > 0 : openCats.has(cat.id);
           return (
-            <div key={cat.id} style={{ background: "white", border: "1px solid #e5e7eb", borderRadius: 8 }}>
+            <div key={cat.id} style={{ background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 8 }}>
               <div
                 style={{
                   display: "flex",
@@ -128,24 +131,24 @@ export default function ShopNotesTab() {
                     padding: 0,
                     fontSize: 15,
                     fontWeight: "bold",
-                    color: "#1e3a8a",
+                    color: colors.gold,
                   }}
                 >
                   {cat.name}
                 </button>
-                <span style={{ color: "#999", fontSize: 13, marginRight: 10 }}>
+                <span style={{ color: colors.textSecondary, fontSize: 13, marginRight: 10 }}>
                   {items.length}
                 </span>
                 <button
                   onClick={() => toggle(cat.id)}
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "#999", fontSize: 13, marginRight: 10 }}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: colors.textSecondary, fontSize: 13, marginRight: 10 }}
                 >
                   {isOpen ? "▲" : "▼"}
                 </button>
                 <button
                   onClick={() => deleteCategory(cat)}
                   title="Delete category"
-                  style={{ background: "none", border: "none", cursor: "pointer", color: "#ccc", fontSize: 16 }}
+                  style={{ background: "none", border: "none", cursor: "pointer", color: colors.textMuted, fontSize: 16 }}
                 >
                   ×
                 </button>
@@ -153,13 +156,13 @@ export default function ShopNotesTab() {
               {isOpen && (
                 <div style={{ padding: "0 16px 14px" }}>
                   {items.length === 0 && (
-                    <p style={{ color: "#999", fontSize: 13, margin: 0 }}>No notes in here yet.</p>
+                    <p style={{ color: colors.textSecondary, fontSize: 13, margin: 0 }}>No notes in here yet.</p>
                   )}
                   {items.map((n) => (
-                    <div key={n.id} style={{ fontSize: 14, color: "#333", marginBottom: 10, whiteSpace: "pre-wrap" }}>
+                    <div key={n.id} style={{ fontSize: 14, color: colors.textPrimary, marginBottom: 10, whiteSpace: "pre-wrap" }}>
                       {n.content}
                       {n.source_file && (
-                        <div style={{ fontSize: 12, color: "#999", marginTop: 2 }}>from {n.source_file}</div>
+                        <div style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>from {n.source_file}</div>
                       )}
                     </div>
                   ))}
@@ -182,13 +185,15 @@ export default function ShopNotesTab() {
               flex: 1,
               padding: "10px 12px",
               borderRadius: 8,
-              border: "1px solid #e5e7eb",
+              border: `1px solid ${colors.border}`,
               fontSize: 14,
+              background: colors.surface,
+              color: colors.textPrimary,
             }}
           />
           <button
             type="submit"
-            style={{ padding: "10px 16px", borderRadius: 8, border: "none", background: "#1e3a8a", color: "white", cursor: "pointer", fontSize: 14 }}
+            style={{ padding: "10px 16px", borderRadius: 8, border: "none", background: colors.gold, color: colors.bg, fontWeight: "bold", cursor: "pointer", fontSize: 14 }}
           >
             Add
           </button>
@@ -198,7 +203,7 @@ export default function ShopNotesTab() {
               setAdding(false);
               setNewCatName("");
             }}
-            style={{ padding: "10px 16px", borderRadius: 8, border: "1px solid #e5e7eb", background: "white", cursor: "pointer", fontSize: 14 }}
+            style={{ padding: "10px 16px", borderRadius: 8, border: `1px solid ${colors.border}`, background: colors.surface, color: colors.textPrimary, cursor: "pointer", fontSize: 14 }}
           >
             Cancel
           </button>
@@ -209,9 +214,9 @@ export default function ShopNotesTab() {
           style={{
             padding: "10px 16px",
             borderRadius: 8,
-            border: "1px dashed #1e3a8a",
-            background: "white",
-            color: "#1e3a8a",
+            border: `1px dashed ${colors.gold}`,
+            background: "transparent",
+            color: colors.gold,
             cursor: "pointer",
             fontSize: 14,
             fontWeight: "bold",

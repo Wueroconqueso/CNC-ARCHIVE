@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase, SUPABASE_URL } from "../supabase";
+import { colors } from "../theme";
 
 const BUCKET = "mastercam-pdfs";
 const CHUNK_SIZE = 1500; // characters per chunk — rough, not token-exact
@@ -158,7 +159,7 @@ export default function MastercamTab() {
   return (
     <div>
       <h1 style={{ fontSize: 28, fontWeight: "bold", marginBottom: 4 }}>Mastercam</h1>
-      <p style={{ color: "#666", marginBottom: 24 }}>
+      <p style={{ color: colors.textSecondary, marginBottom: 24 }}>
         Upload Mastercam PDFs — they get stored and broken into searchable text that Wadsworth can
         search and reference.
       </p>
@@ -176,8 +177,9 @@ export default function MastercamTab() {
         disabled={uploading}
         style={{
           padding: "8px 16px",
-          background: "#1e3a8a",
-          color: "white",
+          background: colors.gold,
+          color: colors.bg,
+          fontWeight: "bold",
           border: "none",
           borderRadius: 6,
           cursor: uploading ? "default" : "pointer",
@@ -188,11 +190,11 @@ export default function MastercamTab() {
         {uploading ? "Working..." : "+ Upload PDF"}
       </button>
 
-      {status && <p style={{ marginTop: 12, fontSize: 13, color: "#666" }}>{status}</p>}
+      {status && <p style={{ marginTop: 12, fontSize: 13, color: colors.textSecondary }}>{status}</p>}
 
-      {loadingDocs && <p style={{ marginTop: 24, color: "#999", fontSize: 14 }}>Loading...</p>}
+      {loadingDocs && <p style={{ marginTop: 24, color: colors.textSecondary, fontSize: 14 }}>Loading...</p>}
       {!loadingDocs && docs.length === 0 && (
-        <p style={{ marginTop: 24, color: "#999", fontSize: 14 }}>None yet.</p>
+        <p style={{ marginTop: 24, color: colors.textSecondary, fontSize: 14 }}>None yet.</p>
       )}
       {!loadingDocs && docs.length > 0 && (
         <>
@@ -208,8 +210,8 @@ function DocList({ title, docs }) {
   if (docs.length === 0) return null;
   return (
     <div style={{ marginTop: 24 }}>
-      <h3 style={{ fontSize: 16, marginBottom: 8 }}>
-        {title} <span style={{ color: "#999", fontWeight: "normal" }}>({docs.length})</span>
+      <h3 style={{ fontSize: 16, marginBottom: 8, color: colors.textPrimary }}>
+        {title} <span style={{ color: colors.textSecondary, fontWeight: "normal" }}>({docs.length})</span>
       </h3>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {docs.map((d) => (
@@ -219,15 +221,15 @@ function DocList({ title, docs }) {
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              background: "white",
-              border: "1px solid #e5e7eb",
+              background: colors.surface,
+              border: `1px solid ${colors.border}`,
               borderRadius: 8,
               padding: "10px 14px",
             }}
           >
             <div>
-              <div style={{ fontSize: 14 }}>{d.filename}</div>
-              <div style={{ fontSize: 12, color: "#999" }}>{d.count} chunks</div>
+              <div style={{ fontSize: 14, color: colors.textPrimary }}>{d.filename}</div>
+              <div style={{ fontSize: 12, color: colors.textSecondary }}>{d.count} chunks</div>
             </div>
             <a
               href={d.url}
@@ -235,7 +237,7 @@ function DocList({ title, docs }) {
               rel="noopener noreferrer"
               style={{
                 fontSize: 13,
-                color: "#1e3a8a",
+                color: colors.gold,
                 textDecoration: "none",
                 fontWeight: "bold",
                 whiteSpace: "nowrap",

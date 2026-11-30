@@ -1,4 +1,5 @@
 import { SUPABASE_URL } from "../supabase";
+import { colors } from "../theme";
 
 const BUCKET = "mastercam-pdfs";
 const GUHRING_PATH = "reference/guhring-tap-drill-and-decimal-equivalents-chart.pdf";
@@ -8,7 +9,7 @@ export default function TappingTab() {
   return (
     <div>
       <h1 style={{ fontSize: 28, fontWeight: "bold", marginBottom: 4 }}>Tapping</h1>
-      <p style={{ color: "#666", marginBottom: 24 }}>
+      <p style={{ color: colors.textSecondary, marginBottom: 24 }}>
         Reference charts for tap drill sizes, decimal equivalents, and speed/feed equations.
       </p>
 
@@ -17,16 +18,16 @@ export default function TappingTab() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          background: "white",
-          border: "1px solid #e5e7eb",
+          background: colors.surface,
+          border: `1px solid ${colors.border}`,
           borderRadius: 8,
           padding: "10px 14px",
           marginBottom: 16,
         }}
       >
         <div>
-          <div style={{ fontSize: 14 }}>Guhring Tap Drill Sizes &amp; Decimal Equivalents Chart</div>
-          <div style={{ fontSize: 12, color: "#999" }}>
+          <div style={{ fontSize: 14, color: colors.textPrimary }}>Guhring Tap Drill Sizes &amp; Decimal Equivalents Chart</div>
+          <div style={{ fontSize: 12, color: colors.textSecondary }}>
             Decimal equivalents, UNC/UNF &amp; metric tap drill sizes, speed/feed equations
           </div>
         </div>
@@ -36,7 +37,7 @@ export default function TappingTab() {
           rel="noopener noreferrer"
           style={{
             fontSize: 13,
-            color: "#1e3a8a",
+            color: colors.gold,
             textDecoration: "none",
             fontWeight: "bold",
             whiteSpace: "nowrap",

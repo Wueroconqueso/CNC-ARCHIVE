@@ -967,3 +967,46 @@ sizes stay pixel-consistent. Also updated `vite.config.js`'s `theme_color` to ma
 If the color ever needs revisiting, the recolor script's technique (sample background
 pixel, threshold-blend toward target, re-derive all sizes from the 512 master) is the
 reusable approach, not hand-editing each PNG.
+
+## App-wide rebrand: navy/gold/gray theme (2026-11-30)
+Isaac asked to bring the new logo's colors "throughout the app" and said to "be
+creative." Before this, every component hardcoded its own hex colors inline (no shared
+style system existed) — mostly an old light-mode palette (`#1e3a8a` blue accent, white/
+light-gray cards, `#999`/`#666`/`#ccc` grays) left over from before the logo redesign.
+
+- **Created `src/theme.js`** — the app's first central color module. Exports one
+  `colors` object: navy backgrounds (`bg` deepest, `surface` card panels — matches the
+  logo navy exactly, `surfaceRaised` for hover/active states), a gold accent family
+  (`gold`/`goldLight`/`goldDark`, same family as the logo trim), grays pulled from the
+  logo's end mill gradient, text tiers (`textPrimary`/`textSecondary`/`textMuted`), and
+  status colors (`success`/`danger`/`warning*`) re-tuned for contrast against a dark
+  background instead of the old light-mode shades.
+- **Direction chosen**: a real dark-navy app shell with gold accents and light text —
+  not just a few accent-colored buttons on an otherwise-white app. Rationale: Isaac
+  explicitly said "all throughout" and "be creative," and a full navy+gold shell reads
+  like a cohesive premium tool-brand dashboard (matching the Snap-on/Mastercam-style
+  branding the logo itself was going for) rather than a half-measure. Readability was
+  kept in mind throughout — this app gets used for daily lookups — so every text/
+  background pairing was checked for contrast, and status colors (red/green) were
+  brightened from their old light-mode shades so they still read clearly on navy.
+- **Applied across**: `src/index.css` (`:root` CSS vars — single theme now, removed the
+  separate `prefers-color-scheme: dark` purple-accent block since one consistent brand
+  beats OS-dependent switching), `App.jsx`, `Sidebar.jsx` (gold "CNC ARCHIVE" wordmark,
+  gold-filled active tab), `NameBadge.jsx`, and every actively-used tab component
+  (`HomeTab`, `EquationsTab`, `GCodesTab`, `MCodesTab`, `MastercamTab`, `ShopNotesTab`,
+  `SpeedFeedTab`, `TappingTab`, `ToolChartsTab`, `TricksOfTheTradeTab`, `WadsworthTab`).
+  `src/tabs/NotesTab.jsx` was left untouched — confirmed via grep that it isn't imported
+  by `App.jsx` at all (dead code, superseded by `ShopNotesTab`), so it's not worth
+  retheming.
+- **`App.css`** was left alone — confirmed it's never imported anywhere (default Vite
+  template leftover, main.jsx only imports `index.css`), so it has zero effect on the
+  app and isn't part of the live theme.
+- **Verified**: `npx vite build` clean, then a full Playwright pass — filled the name
+  gate, opened the sidebar, and screenshotted Home, Speed & Feed Calculator, Tool
+  Charts, G-Codes, and Wadsworth. Zero console/page errors. All text legible against
+  its background in every screenshot; gold headings/accents consistent across every
+  tab; Results card in the calculator keeps RPM in gold and Feed Rate in green so the
+  two numbers stay visually distinct.
+- **Convention going forward**: any new component should `import { colors } from
+  "../theme"` and use its tokens instead of hardcoding hex values, so the whole app
+  stays adjustable from one file.

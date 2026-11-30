@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../supabase";
+import { colors } from "../theme";
 
 function todayStr() {
   return new Date().toISOString().split("T")[0];
@@ -67,7 +68,7 @@ export default function HomeTab({ name }) {
 
   return (
     <div style={{ maxWidth: 600 }}>
-      <h2 style={{ fontSize: 18, color: "#999", margin: "0 0 16px", fontWeight: "normal" }}>
+      <h2 style={{ fontSize: 18, color: colors.textSecondary, margin: "0 0 16px", fontWeight: "normal" }}>
         {today} — {name}'s note
       </h2>
       <textarea
@@ -80,11 +81,13 @@ export default function HomeTab({ name }) {
           width: "100%",
           padding: 12,
           borderRadius: 8,
-          border: "1px solid #ccc",
+          border: `1px solid ${colors.borderStrong}`,
           fontSize: 15,
           boxSizing: "border-box",
           resize: "vertical",
           fontFamily: "inherit",
+          background: colors.surface,
+          color: colors.textPrimary,
         }}
       />
       <button
@@ -93,8 +96,9 @@ export default function HomeTab({ name }) {
         style={{
           marginTop: 12,
           padding: "8px 16px",
-          background: "#1e3a8a",
-          color: "white",
+          background: colors.gold,
+          color: colors.bg,
+          fontWeight: "bold",
           border: "none",
           borderRadius: 6,
           cursor: "pointer",
@@ -108,14 +112,14 @@ export default function HomeTab({ name }) {
         <div
           style={{
             marginTop: 32,
-            background: "#f9fafb",
-            border: "1px solid #e5e7eb",
+            background: colors.surface,
+            border: `1px solid ${colors.border}`,
             borderRadius: 8,
             padding: 16,
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: "bold", color: "#888", marginBottom: 6 }}>TIP OF THE DAY</div>
-          <p style={{ margin: 0, fontSize: 14, color: "#333" }}>{tip}</p>
+          <div style={{ fontSize: 12, fontWeight: "bold", color: colors.gold, marginBottom: 6, letterSpacing: 0.5 }}>TIP OF THE DAY</div>
+          <p style={{ margin: 0, fontSize: 14, color: colors.textPrimary }}>{tip}</p>
         </div>
       )}
     </div>

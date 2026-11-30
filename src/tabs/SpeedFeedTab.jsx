@@ -17,6 +17,7 @@ import {
   scallopHeight,
   rigidityMultiplier,
 } from "../sfSolver";
+import { colors } from "../theme";
 
 const BRANDS = [...new Set(TOOL_PRESETS.filter((p) => p.brand).map((p) => p.brand))];
 
@@ -46,13 +47,15 @@ const inputStyle = {
   width: "100%",
   padding: 8,
   borderRadius: 6,
-  border: "1px solid #ccc",
+  border: `1px solid ${colors.border}`,
   fontSize: 14,
   boxSizing: "border-box",
+  background: colors.bg,
+  color: colors.textPrimary,
 };
-const labelStyle = { display: "block", fontSize: 13, color: "#666", marginBottom: 4, marginTop: 12 };
-const cardStyle = { flex: "1 1 280px", background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 8, padding: 16 };
-const hintStyle = { fontSize: 12, color: "#888", marginTop: 4 };
+const labelStyle = { display: "block", fontSize: 13, color: colors.textSecondary, marginBottom: 4, marginTop: 12 };
+const cardStyle = { flex: "1 1 280px", background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 8, padding: 16, color: colors.textPrimary };
+const hintStyle = { fontSize: 12, color: colors.textSecondary, marginTop: 4 };
 
 export default function SpeedFeedTab() {
   const [brand, setBrand] = useState("custom");
@@ -209,7 +212,7 @@ export default function SpeedFeedTab() {
   return (
     <div>
       <h1 style={{ fontSize: 28, fontWeight: "bold", marginBottom: 4 }}>Speed & Feed Calculator</h1>
-      <p style={{ color: "#666", marginBottom: 24 }}>
+      <p style={{ color: colors.textSecondary, marginBottom: 24 }}>
         Fill in whatever you know — tool, material, or the numbers themselves — and it'll work out the rest.
         Everything here is a starting point; always sanity-check against the cut.
       </p>
@@ -253,8 +256,9 @@ export default function SpeedFeedTab() {
                   fontSize: 12,
                   padding: "3px 7px",
                   borderRadius: 4,
-                  border: "1px solid #ccc",
-                  background: "white",
+                  border: `1px solid ${colors.border}`,
+                  background: colors.bg,
+                  color: colors.textPrimary,
                   cursor: "pointer",
                 }}
               >
@@ -300,7 +304,7 @@ export default function SpeedFeedTab() {
             ))}
           </select>
           <div style={hintStyle}>{COATINGS[coating].bestFor}</div>
-          {COATINGS[coating].note && <div style={{ ...hintStyle, color: "#b45309" }}>{COATINGS[coating].note}</div>}
+          {COATINGS[coating].note && <div style={{ ...hintStyle, color: colors.warningText }}>{COATINGS[coating].note}</div>}
         </div>
 
         {/* CUT CARD */}
@@ -348,15 +352,15 @@ export default function SpeedFeedTab() {
           <label style={labelStyle}>Feed Rate — IPM (optional, overrides IPT)</label>
           <input type="number" step="0.1" value={ipmInput} onChange={(e) => setIpmInput(e.target.value)} style={inputStyle} />
 
-          {suggestion.note && <div style={{ ...hintStyle, marginTop: 12, borderTop: "1px solid #e5e7eb", paddingTop: 8 }}>{suggestion.note}</div>}
+          {suggestion.note && <div style={{ ...hintStyle, marginTop: 12, borderTop: `1px solid ${colors.border}`, paddingTop: 8 }}>{suggestion.note}</div>}
         </div>
 
         {/* RESULTS CARD */}
-        <div style={{ flex: "1 1 220px", background: "white", border: "1px solid #e5e7eb", borderRadius: 8, padding: 16 }}>
+        <div style={{ flex: "1 1 220px", background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: 8, padding: 16, color: colors.textPrimary }}>
           <h3 style={{ marginTop: 0 }}>Results</h3>
 
           <div style={{ marginBottom: 16 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#666", marginBottom: 2 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: colors.textSecondary, marginBottom: 2 }}>
               <span>Conservative</span>
               <span>Aggressive</span>
             </div>
@@ -381,13 +385,13 @@ export default function SpeedFeedTab() {
           </div>
 
           <div style={{ marginBottom: 16 }}>
-            <div style={{ fontSize: 13, color: "#666" }}>Spindle Speed</div>
-            <div style={{ fontSize: 28, fontWeight: "bold", color: "#1e3a8a" }}>{solved.rpm ? fmt(solved.rpm) : "—"} RPM</div>
+            <div style={{ fontSize: 13, color: colors.textSecondary }}>Spindle Speed</div>
+            <div style={{ fontSize: 28, fontWeight: "bold", color: colors.gold }}>{solved.rpm ? fmt(solved.rpm) : "—"} RPM</div>
           </div>
 
           <div>
-            <div style={{ fontSize: 13, color: "#666" }}>Feed Rate</div>
-            <div style={{ fontSize: 28, fontWeight: "bold", color: "#16a34a" }}>{solved.ipm ? fmt(solved.ipm, 2) : "—"} IPM</div>
+            <div style={{ fontSize: 13, color: colors.textSecondary }}>Feed Rate</div>
+            <div style={{ fontSize: 28, fontWeight: "bold", color: colors.success }}>{solved.ipm ? fmt(solved.ipm, 2) : "—"} IPM</div>
           </div>
         </div>
 
@@ -410,7 +414,7 @@ export default function SpeedFeedTab() {
           </div>
 
           <label style={labelStyle}>Machine Rigidity</label>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#666", marginBottom: 2 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: colors.textSecondary, marginBottom: 2 }}>
             <span>Flexible / light-duty</span>
             <span>Rigid / production</span>
           </div>
@@ -473,8 +477,8 @@ export default function SpeedFeedTab() {
           {d && rdocVal != null && <div style={hintStyle}>{fmt((rdocVal / d) * 100, 0)}% of diameter</div>}
 
           {thinningFactor && baseIptForDisplay != null && (
-            <div style={{ marginTop: 12, paddingTop: 8, borderTop: "1px solid #e5e7eb" }}>
-              <div style={{ fontSize: 13, color: "#666" }}>Chip thinning — already applied to Results</div>
+            <div style={{ marginTop: 12, paddingTop: 8, borderTop: `1px solid ${colors.border}` }}>
+              <div style={{ fontSize: 13, color: colors.textSecondary }}>Chip thinning — already applied to Results</div>
               <div style={{ fontSize: 13 }}>
                 At that radial depth, the real chip is thinner than programmed, so the Feed Rate above has been bumped up
                 ({thinningFactor.toFixed(2)}× factor: {fmt(baseIptForDisplay, 4)} → <b>{fmt(solved.ipt, 4)} in/tooth</b>) to still
@@ -483,11 +487,11 @@ export default function SpeedFeedTab() {
             </div>
           )}
           {mrr != null && (
-            <div style={{ marginTop: 12, paddingTop: 8, borderTop: "1px solid #e5e7eb" }}>
-              <div style={{ fontSize: 13, color: "#666" }}>Material Removal Rate</div>
+            <div style={{ marginTop: 12, paddingTop: 8, borderTop: `1px solid ${colors.border}` }}>
+              <div style={{ fontSize: 13, color: colors.textSecondary }}>Material Removal Rate</div>
               <div style={{ fontSize: 18, fontWeight: "bold" }}>{fmt(mrr, 3)} in³/min</div>
               {hp && (
-                <div style={{ fontSize: 13, marginTop: 4, color: hpWarning ? "#dc2626" : "#444" }}>
+                <div style={{ fontSize: 13, marginTop: 4, color: hpWarning ? colors.danger : colors.textPrimary }}>
                   Needs ~{fmt(hp.atMotor, 2)} HP at the motor ({fmt(hp.atCutter, 2)} HP at the cutter,{" "}
                   {Math.round(SPINDLE_EFFICIENCY * 100)}% spindle efficiency assumed)
                   {hpWarning && (
@@ -506,8 +510,8 @@ export default function SpeedFeedTab() {
           )}
 
           {scallop != null && (
-            <div style={{ marginTop: 12, paddingTop: 8, borderTop: "1px solid #e5e7eb" }}>
-              <div style={{ fontSize: 13, color: "#666" }}>Scallop Height ({toolTip}, RDOC used as stepover)</div>
+            <div style={{ marginTop: 12, paddingTop: 8, borderTop: `1px solid ${colors.border}` }}>
+              <div style={{ fontSize: 13, color: colors.textSecondary }}>Scallop Height ({toolTip}, RDOC used as stepover)</div>
               <div style={{ fontSize: 18, fontWeight: "bold" }}>
                 {fmt(scallop * 1000, 2)} thou ({fmt(scallop, 5)} in)
               </div>
