@@ -183,6 +183,14 @@ depth or stepover / RDOC, spindle horsepower, tool tip shape) -- don't assume va
   skip this for a square end tool): height = radius - sqrt(radius^2 - (stepover/2)^2), where
   stepover = RDOC. This is the exact geometry (NOT the common shortcut stepover^2/(2*diameter),
   which is off by 2x).
+
+--- Isaac's own machines ---
+If the person names one of Isaac's own saved machines below (or it's clear from context which
+machine they're on), use that machine's spindle_hp automatically for the horsepower check
+instead of asking for it, and use its rigidity (if given) as the default rigidity instead of
+assuming 5. Still let an explicitly-stated HP or rigidity in the question override the saved
+machine value. If they name a machine that isn't in the list below, say you don't have that
+one saved and ask for its spindle HP, or offer to help them find it, rather than guessing.
 `;
 
 Deno.serve(async (req) => {
@@ -212,6 +220,7 @@ Deno.serve(async (req) => {
       speedFeedWorkpieceMaterials,
       speedFeedToolMaterials,
       speedFeedCoatings,
+      speedFeedMachines,
     ] = await Promise.all([
       searchMastercamChunks(message),
       author ? searchDailyNotes(message, author) : Promise.resolve([]),
@@ -224,6 +233,7 @@ Deno.serve(async (req) => {
       fetchTable("speed_feed_workpiece_materials", "material"),
       fetchTable("speed_feed_tool_materials", "tool_material"),
       fetchTable("speed_feed_coatings", "coating"),
+      fetchTable("speed_feed_machines", "name"),
     ]);
 
     let system =
@@ -304,6 +314,18 @@ Deno.serve(async (req) => {
             .join("\n");
       }
       system += "\n\nSpindle (mechanical) efficiency for the horsepower check: 0.8 (80%), a commonly cited middle figure for a geared/belted knee mill head.";
+      if (speedFeedMachines.length > 0) {
+        system +=
+          "\n\nIsaac's own saved machines (spindle_hp, optional max_rpm, optional default rigidity):\n" +
+          speedFeedMachines
+            .map(
+              (m) =>
+                `- ${m.name}: ${m.spindle_hp} HP${m.max_rpm ? `, max ${m.max_rpm} RPM` : ""}${m.rigidity != null ? `, default rigidity ${m.rigidity}/10` : ""}${m.source ? ` (${m.source})` : ""}`,
+            )
+            .join("\n");
+      } else {
+        system += "\n\nIsaac hasn't saved any of his own machines yet — no machine-specific HP/rigidity defaults available.";
+      }
     }
 
     if (chunks.length > 0) {

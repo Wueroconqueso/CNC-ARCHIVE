@@ -5,6 +5,7 @@ import {
   COATINGS,
   OPERATIONS,
   TOOL_PRESETS,
+  MACHINES,
   SPINDLE_EFFICIENCY,
   nearestChartDiameter,
 } from "../data/speedFeedData";
@@ -73,6 +74,15 @@ export default function SpeedFeedTab() {
   const [toolTip, setToolTip] = useState("Square End");
   const [cornerRadius, setCornerRadius] = useState("");
   const [rigidity, setRigidity] = useState(5); // 1-10, matches Garr's own Technical Advisor slider
+  const [machineName, setMachineName] = useState("");
+
+  function handleMachineChange(name) {
+    setMachineName(name);
+    const m = MACHINES[name];
+    if (!m) return;
+    if (m.spindleHp != null) setSpindleHp(String(m.spindleHp));
+    if (m.rigidity != null) setRigidity(m.rigidity);
+  }
 
   const preset = TOOL_PRESETS.find((p) => p.id === presetId) || TOOL_PRESETS[0];
   const presetsForBrand = TOOL_PRESETS.filter((p) => p.brand === brand);
@@ -420,9 +430,25 @@ export default function SpeedFeedTab() {
             invented.
           </div>
 
+          <label style={labelStyle}>Your Machine (optional)</label>
+          <select value={machineName} onChange={(e) => handleMachineChange(e.target.value)} style={inputStyle}>
+            <option value="">— Manual entry —</option>
+            {Object.keys(MACHINES).map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+          {Object.keys(MACHINES).length === 0 && (
+            <div style={hintStyle}>No machines saved yet — tell Isaac's assistant the make/model and it'll add one here.</div>
+          )}
+          {machineName && MACHINES[machineName]?.source && <div style={hintStyle}>{MACHINES[machineName].source}</div>}
+
           <label style={labelStyle}>Spindle Horsepower (optional)</label>
           <input type="number" step="0.1" value={spindleHp} onChange={(e) => setSpindleHp(e.target.value)} style={inputStyle} />
-          <div style={hintStyle}>Enter your machine's rated motor HP to get a stall warning below, once ADOC/RDOC are filled in.</div>
+          <div style={hintStyle}>
+            {machineName ? "Filled in from your saved machine — edit if needed." : "Enter your machine's rated motor HP to get a stall warning below, once ADOC/RDOC are filled in."}
+          </div>
 
           <label style={labelStyle}>ADOC — Axial Depth of Cut (in)</label>
           <input

@@ -790,3 +790,62 @@ blind spot. Closed it:
   there was feed headroom. **All three Speed & Feed Calculator data sources are now
   wired into Wadsworth** — manufacturer charts, generic materials/coatings, and the Depth
   of Cut card formulas. Nothing left un-wired from this tab as of this entry.
+
+## Machine picker — spindle HP/rigidity auto-fill (2026-11-30, scaffolding built, waiting on specs)
+Isaac's idea: pick his own CNC machine the same way he picks a tool brand preset, and have
+it auto-fill Spindle Horsepower (and a default rigidity rating) instead of typing it in
+every time. Built the full pattern, not yet populated — Isaac hasn't given machine specs
+yet, and said he doesn't know the HP offhand (expects me to look it up once he names the
+make/model).
+- **`src/data/speedFeedData.js`**: new `MACHINES` export, same shape convention as
+  `TOOL_PRESETS` — keyed by machine name, `{ spindleHp, maxRpm (optional), rigidity
+  (optional default), source }`. Empty for now (commented-out example row only).
+- **`SpeedFeedTab.jsx`**: new "Your Machine (optional)" dropdown in the Depth of Cut card,
+  right above Spindle Horsepower. Picking a saved machine fills Spindle HP (and the
+  Rigidity slider, if that machine has a default) the same way picking a tool preset fills
+  SFM/IPT — both fields stay editable afterward, nothing is locked. Shows "No machines
+  saved yet..." until `MACHINES` has entries.
+- **`speed_feed_machines_migration.sql`** (run via the linked CLI): new
+  `speed_feed_machines` table (name/spindle_hp/max_rpm/rigidity/source), same public-read
+  pattern as the other speed_feed_* tables. Empty for now too.
+- **`wadsworth-chat/index.ts`**: fetches `speed_feed_machines` and hands Wadsworth the
+  list, with instructions to use a named machine's spindle_hp/rigidity automatically for
+  the horsepower check instead of asking, but let an explicitly-stated HP/rigidity in the
+  question still override it. Deployed; currently reports "Isaac hasn't saved any of his
+  own machines yet" since the table's empty.
+- **Verified**: `npx vite build` compiles cleanly with the new dropdown; Playwright
+  confirmed the "Your Machine" label, the empty-state hint, and the Spindle HP field all
+  render correctly with zero console errors.
+- **First machine added (2026-11-30, same day): Kitamura MyCenter HX300iF, S/N 40909.**
+  Isaac didn't know the spindle HP; researched it rather than guessing. Couldn't find this
+  exact serial or the iF-era spec sheet online — used-machine listings gave conflicting
+  numbers (10/15/18/20/30 HP depending on listing). Found the real explanation in
+  Kitamura's own current HMC brochure (same 300-class #40-taper frame, the "iG" successor
+  line): this model's spindle comes in two real options — 20-15,000 RPM standard
+  (7.5kW/10HP continuous, 13kW/18HP 15-min peak) or the 20-20,000 RPM "Supercell" option
+  (15kW/20HP continuous, 22kW/30HP 15-min peak) — which is exactly why listings disagreed
+  (different listings were quoting different options and different duty-cycle ratings for
+  the same machine, not actually contradicting each other once you see the real table).
+  Asked Isaac the one fact needed to disambiguate instead of guessing: his spindle's max
+  RPM. He confirmed 20,000 RPM, which pins it to the 20HP **continuous** rating (used,
+  not the 30HP 15-min peak — continuous is the correct number for a sustained roughing
+  cut). Saved as `"Kitamura MyCenter HX300iF (S/N 40909)"` in both `MACHINES`
+  (`speedFeedData.js`) and `speed_feed_machines` (`speed_feed_machines_add_kitamura_hx300if.sql`,
+  run via the linked CLI) — `spindleHp: 20`, `maxRpm: 20000`, no default rigidity set
+  (nothing solid to base one on; leave the rigidity dial to Isaac's own judgment per cut).
+  Full sourcing/reasoning trail kept in the `source` field on both sides, not just this note.
+  **Verified**: `npx vite build` clean; direct curl to the deployed `wadsworth-chat`
+  confirmed it recognizes "Kitamura HX300iF" by name and auto-uses the saved 20HP
+  continuous rating for a real horsepower-check question, without being told the HP —
+  correctly ran the MRR/HP math, correctly caveated that 20HP is the top-of-curve rating
+  and actual available power varies with RPM, and cross-referenced the Garr 1018 chart
+  unprompted to sanity-check the feed rate asked about.
+- **Resume here for future machines**: look up the real spindle HP (continuous rating,
+  not peak) from the manufacturer's own spec sheet before adding anything — never guess.
+  If a serial-specific sheet can't be found, Kitamura's current-generation brochure
+  (same frame-class naming, e.g. iF -> iG) is a reasonable proxy, but disambiguate any
+  multi-option spindle by asking Isaac a fact he'd actually know (max RPM, worked here)
+  rather than assuming. Add the row to both `MACHINES` in `speedFeedData.js` and
+  `speed_feed_machines` (new `speed_feed_machines_add_<name>.sql`, same `on conflict`
+  upsert pattern) — the table is read live by `wadsworth-chat`, so a DB insert alone is
+  enough, no redeploy needed unless the Edge Function code itself changes.
