@@ -737,3 +737,56 @@ presets, flute count (3FL under 5/16", 5FL at and above) auto-switches with diam
   Verified live via Playwright, twice independently: rigidity slider moves RPM exactly per
   the calibration formula (e.g. 800 SFM baseline × 1.129 at r=10 → 6900 RPM, matches app
   output), fully reversible, zero console errors.
+
+## Wadsworth now grounded in the real Speed & Feed Calculator data (2026-11-30)
+Isaac asked me (in chat, outside the app) for max-speed side-cutting numbers on a 1/2"
+5FL Garr TISINOS-PRO tool, 303 stainless, .08" depth, 8/10 rigidity — then asked whether
+Wadsworth could've answered the same question with the same result. It couldn't: the
+calculator's tool-chart data (`speedFeedData.js`) and rigidity/operation formulas
+(`sfSolver.js`) only lived in the frontend, outside every table `wadsworth-chat` reads —
+exactly the gap that let the earlier bad ChatGPT numbers (~2700/27, see the "Machine
+Rigidity dial" entry above) happen in the first place; Wadsworth would've had the same
+blind spot. Closed it:
+- **New tables, same "small/bounded → hand Wadsworth the whole thing every request"
+  pattern as gcodes/mcodes/tips** (`speed_feed_presets_migration.sql`, run via the linked
+  CLI): `speed_feed_presets` (every real chart from `speedFeedData.js` — both Garr
+  TISINOS-PRO charts (steel/303/304) and both YG-1 ALU-POWER charts — brand, workpiece,
+  source citation, and the diameter→{sfm,ipt,flutes} chart as jsonb) and
+  `speed_feed_operations` (the Slotting/Side Cutting/HSM/Profiling ap/ae/sfm_multiplier
+  table). **`speedFeedData.js` stays the source of truth** — if Isaac or I change a chart
+  or add a preset there, re-run (or regenerate) this migration so the two don't drift.
+- **`wadsworth-chat/index.ts`**: fetches both tables (same `fetchTable()` helper as
+  gcodes/mcodes/tips), and a new `SPEED_FEED_METHOD` block in the system prompt spells out
+  the actual method step by step — the two real equations (RPM = SFM×12/(π×D), IPM =
+  RPM×IPT×Flutes), how the operation-type multiplier only touches SFM not IPT, the ±20%
+  aggressive/conservative band, and the rigidity multiplier's exact 3 real anchor points
+  (r=1→0.78x, r=5→1.0x, r=10→1.129x, linearly interpolated) — so Wadsworth computes the
+  same way the calculator tab does instead of pattern-matching to a plausible-sounding
+  number. Told explicitly to say so and fall back to general guidance if no real chart
+  covers what's asked, rather than inventing a manufacturer figure.
+- **Verified live**: asked Wadsworth (via a direct curl to the deployed function, Isaac's
+  real publishable anon key) the exact question from the chat above. It came back with the
+  same numbers reached by hand: ~2,620 RPM, ~22 IPM, 0.00168 IPT, 0.25" max stepover —
+  correctly citing the 303 chart, correctly applying side-cutting (SFM only), aggressive
+  (SFM+IPT), and rigidity-8 (SFM only) multipliers in the right order, and correctly noting
+  0.08" axial depth is well under the guideline (even added a fair unprompted note that a
+  deeper axial pass would remove more material per minute than staying this shallow).
+- **Gap closed same day (2026-11-30)**: Isaac asked to finish wiring in the rest of the
+  calculator too. Added `speed_feed_materials_migration.sql`: `speed_feed_workpiece_materials`
+  (all 11 generic materials' SFM/IPT ranges + unit_power), `speed_feed_tool_materials`
+  (Carbide/HSS/Cobalt multipliers), `speed_feed_coatings` (all 9 coatings' multipliers +
+  best-for + estimate/note flags) — same small/bounded full-fetch pattern as everything
+  else. Extended `SPEED_FEED_METHOD` in `wadsworth-chat/index.ts` with the manual-pick
+  method (workpiece range × tool-material × coating multiplier, IPT unaffected) and the
+  full Depth of Cut card math: chip thinning (real geometry formula, not the 2x-off
+  shortcut), MRR, the horsepower-at-cutter/at-motor check (80% spindle efficiency), and
+  scallop height for ball-nose/corner-radius tools. Deployed and **verified live with two
+  real questions**: (1) 3/8" 2FL carbide + TiAlN, slotting 4140 (no brand chart covers
+  this) — correctly used the generic 4140 range × tool/coating multipliers, flagged TiAlN's
+  2x as Kennametal's best-case ceiling not an average, and ran the HP check unprompted at
+  the 1xD guideline depth; (2) 1/2" ball nose, 0.03" stepover, 0.1" depth, 30 IPM, 3HP
+  spindle, 1018 steel — correct scallop height (0.00045"), correct MRR/HP-check (0.12 HP
+  at the motor, nowhere near stalling 3 HP), and correctly applied chip thinning to note
+  there was feed headroom. **All three Speed & Feed Calculator data sources are now
+  wired into Wadsworth** — manufacturer charts, generic materials/coatings, and the Depth
+  of Cut card formulas. Nothing left un-wired from this tab as of this entry.
