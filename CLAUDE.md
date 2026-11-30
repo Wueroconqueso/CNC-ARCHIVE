@@ -949,3 +949,21 @@ now shows the icon exactly as designed, trim included. Verified the built
 `manifest.webmanifest` reflects the change. If Isaac ever wants a true Android adaptive
 icon later, that needs a *separate* `maskable`-purpose image with the trim pulled in to
 fit the safe zone — don't just flip this back to `maskable` on the current image.
+
+### Fixed same day: background read as black, not navy
+After the maskable fix, Isaac said the trim showed fine but there was "no navy blue" —
+the background looked black. Sampled the actual pixel color in the uploaded image and
+confirmed it: the mood-board generator's "navy" was really RGB(0,5,19), essentially
+black, not a readable blue. Recolored it via a Playwright canvas script: sampled the
+exact background color, then for every pixel within a color-distance threshold of that
+sample, blended it toward a target color (weighted by how close the match was, so
+anti-aliased edges against the gold trim and gray tool blend smoothly instead of leaving
+a hard seam) — leaves the gold trim and gray end mill untouched since they're far from
+the sampled color. First attempt used RGB(28,70,128), which Isaac said was "a little too
+bright." Settled on **RGB(18,50,92) / #12325c** as the final navy — confirmed clearly
+blue (not black) without being too vibrant. Applied to `public/icon-512.png` (the master)
+and re-derived `icon-192.png`, `apple-touch-icon.png`, and `favicon.png` from it so all
+sizes stay pixel-consistent. Also updated `vite.config.js`'s `theme_color` to match.
+If the color ever needs revisiting, the recolor script's technique (sample background
+pixel, threshold-blend toward target, re-derive all sizes from the 512 master) is the
+reusable approach, not hand-editing each PNG.

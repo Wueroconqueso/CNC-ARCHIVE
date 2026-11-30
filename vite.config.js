@@ -11,7 +11,7 @@ export default defineConfig({
         name: 'CNC Machining Archive',
         short_name: 'CNC Archive',
         description: 'Your personal CNC knowledge base',
-        theme_color: '#0a1f44',
+        theme_color: '#12325c',
         background_color: '#ffffff',
         display: 'standalone',
         icons: [
