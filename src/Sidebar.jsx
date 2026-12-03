@@ -3,6 +3,7 @@ import { colors } from "./theme";
 const TABS = [
   { id: "wadsworth", label: "AI Assistant (Wadsworth)" },
   { id: "home", label: "Home" },
+  { id: "basics", label: "Basics" },
   { id: "equations", label: "Equations" },
   { id: "speedfeed", label: "Speed & Feed Calculator" },
   { id: "toolcharts", label: "Tool Charts" },

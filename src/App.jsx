@@ -3,6 +3,7 @@ import Sidebar from "./Sidebar";
 import NameBadge from "./NameBadge";
 import { getActiveName } from "./identity";
 import HomeTab from "./tabs/HomeTab";
+import BasicsTab from "./tabs/BasicsTab";
 import EquationsTab from "./tabs/EquationsTab";
 import SpeedFeedTab from "./tabs/SpeedFeedTab";
 import ToolChartsTab from "./tabs/ToolChartsTab";
@@ -18,6 +19,7 @@ import { colors } from "./theme";
 const TAB_COMPONENTS = {
   wadsworth: WadsworthTab,
   home: HomeTab,
+  basics: BasicsTab,
   equations: EquationsTab,
   speedfeed: SpeedFeedTab,
   toolcharts: ToolChartsTab,
