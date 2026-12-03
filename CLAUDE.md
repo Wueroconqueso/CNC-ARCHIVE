@@ -3,6 +3,31 @@
 Project-specific notes for CNC Archive. See also the global ~/.claude/CLAUDE.md for
 cross-project context (Isaac's preferences, other projects).
 
+## STANDING RULE (2026-12-03) — no proprietary work content, ever
+This app may only ever contain EDUCATIONAL material: Mastercam training course
+lessons/exercise prints, generic reference charts, and Isaac's own general shop-floor
+know-how. It must NEVER contain anything from Isaac's real paid work — no real customer
+job prints, no real part numbers, no drawings/programs/specs from an actual job. This
+applies to everything I (Claude Code) do in this project, not just the in-app UI:
+- **Before ingesting any file** (via `scripts/ingest_pdf.mjs`, a Supabase SQL migration,
+  or any other route) into storage, `mastercam_chunks`, `shop_notes`, `tricks_of_the_trade`,
+  or any other table — confirm with Isaac it's educational/training material, not a real
+  work print or part number, if there's any ambiguity (unfamiliar filename, looks like a
+  real job rather than course content, etc.). Default to refusing, not assuming it's fine.
+- `scripts/ingest_pdf.mjs` now hard-refuses to run without a `--confirm-educational`
+  flag, specifically so this can't happen on autopilot — don't add that flag reflexively;
+  it means "I've actually checked this file."
+- The in-app Mastercam upload (`src/tabs/MastercamTab.jsx`) has a matching UI gate: a red
+  warning banner plus a mandatory "I confirm this is educational material" checkbox that
+  must be checked before the Upload button (and the upload handler itself, as a second
+  check) will do anything.
+- Wadsworth's system prompt (`supabase/functions/wadsworth-chat/index.ts`,
+  `PROPRIETARY_CONTENT_POLICY` constant) gives a serious, non-negotiable legal warning
+  (confidentiality breach / trade secret misappropriation / real employment and legal
+  consequences) if asked about uploading, saving, or storing a work print or real part
+  number — verified live against the deployed function. Don't soften this wording if the
+  prompt ever gets edited.
+
 ## What it is
 Isaac's personal CNC machining knowledge-base app. Simple for now; planned to grow more
 complex over time.

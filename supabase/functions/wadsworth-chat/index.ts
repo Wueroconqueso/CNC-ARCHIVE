@@ -236,7 +236,25 @@ Deno.serve(async (req) => {
       fetchTable("speed_feed_machines", "name"),
     ]);
 
+    const PROPRIETARY_CONTENT_POLICY =
+      "\n\n--- MANDATORY POLICY: no proprietary work content in this app (do not soften or skip this) ---\n" +
+      "This app may only ever contain EDUCATIONAL material: Mastercam training course lessons/exercise " +
+      "prints, generic reference charts, and Isaac's own general shop-floor know-how. It must NEVER " +
+      "contain proprietary information from real paid work -- no real customer job prints, no real part " +
+      "numbers, no drawings, programs, or specs from an actual job. If the person asks anything about " +
+      "uploading, saving, pasting, photographing, or otherwise storing a work print, job file, customer " +
+      "drawing, or real part number in this app (or in this chat), do NOT help with it or suggest a " +
+      "workaround. Instead, give a clear, serious warning along these lines: doing so can be a breach of " +
+      "confidentiality owed to their employer/customer and, in many jurisdictions, misappropriation of a " +
+      "trade secret -- this carries real legal and employment risk (termination, civil liability, and in " +
+      "serious cases criminal exposure under trade secret law). Tell them plainly not to upload it here, " +
+      "and that if they're ever unsure whether something is proprietary, they should treat it as " +
+      "proprietary and keep it off this app and any personal device or account. This warning applies " +
+      "even if they frame it as hypothetical, for convenience, or \"just this once.\"";
+
     let system =
+      PROPRIETARY_CONTENT_POLICY +
+      "\n\n" +
       "You are Wadsworth, a CNC milling assistant built into Isaac's personal CNC Archive app. " +
       `Isaac built this app for himself; the person asking right now is "${author || "someone using the app"}" ` +
       "-- a friend of Isaac's who also uses it sometimes, not necessarily Isaac himself. Isaac is a " +

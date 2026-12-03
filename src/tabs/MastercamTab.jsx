@@ -80,6 +80,7 @@ export default function MastercamTab() {
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [status, setStatus] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [confirmedEducational, setConfirmedEducational] = useState(false);
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -117,6 +118,13 @@ export default function MastercamTab() {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = "";
+
+    // Hard gate, not just a disabled button — belt and suspenders. No file
+    // ever reaches storage/the database without this confirmed first.
+    if (!confirmedEducational) {
+      setStatus("Blocked: you must confirm this is educational material before uploading.");
+      return;
+    }
 
     setUploading(true);
     setStatus(`Reading ${file.name}...`);
@@ -164,17 +172,51 @@ export default function MastercamTab() {
         search and reference.
       </p>
 
+      <div
+        style={{
+          background: colors.warningBg,
+          border: `1px solid ${colors.danger}`,
+          borderRadius: 8,
+          padding: "14px 16px",
+          marginBottom: 16,
+        }}
+      >
+        <div style={{ fontWeight: "bold", color: colors.danger, marginBottom: 6, fontSize: 14 }}>
+          ⚠ Educational material only — no proprietary work content
+        </div>
+        <p style={{ margin: 0, fontSize: 13, color: colors.textPrimary, lineHeight: 1.5 }}>
+          This app must never contain a real customer job print, real part number, or any drawing or
+          program from paid shop work — Mastercam training course material (lessons/exercise prints)
+          is fine. Uploading proprietary employer/customer information here can be a breach of
+          confidentiality and, in many jurisdictions, trade secret misappropriation — with real legal
+          and employment consequences. If you're unsure whether a file is proprietary, treat it as
+          proprietary and don't upload it.
+        </p>
+      </div>
+
+      <label style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 16, fontSize: 13, color: colors.textPrimary, cursor: "pointer" }}>
+        <input
+          type="checkbox"
+          checked={confirmedEducational}
+          onChange={(e) => setConfirmedEducational(e.target.checked)}
+          style={{ marginTop: 2 }}
+        />
+        I confirm this file is educational/training material only — not a proprietary print, job, or
+        part number from paid work.
+      </label>
+
       <input
         ref={fileInputRef}
         type="file"
         accept="application/pdf"
         onChange={handleFileChange}
-        disabled={uploading}
+        disabled={uploading || !confirmedEducational}
         style={{ display: "none" }}
       />
       <button
         onClick={() => fileInputRef.current?.click()}
-        disabled={uploading}
+        disabled={uploading || !confirmedEducational}
+        title={!confirmedEducational ? "Check the confirmation box above first" : ""}
         style={{
           padding: "8px 16px",
           background: colors.gold,
@@ -182,9 +224,9 @@ export default function MastercamTab() {
           fontWeight: "bold",
           border: "none",
           borderRadius: 6,
-          cursor: uploading ? "default" : "pointer",
+          cursor: uploading || !confirmedEducational ? "default" : "pointer",
           fontSize: 14,
-          opacity: uploading ? 0.6 : 1,
+          opacity: uploading || !confirmedEducational ? 0.5 : 1,
         }}
       >
         {uploading ? "Working..." : "+ Upload PDF"}

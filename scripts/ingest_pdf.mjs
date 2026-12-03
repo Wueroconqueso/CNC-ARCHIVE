@@ -109,9 +109,35 @@ async function ingest(filePath) {
   console.log(`Done — ${filename}: ${chunks.length} chunks saved.`);
 }
 
-const files = process.argv.slice(2);
+// --- MANDATORY POLICY GATE: no proprietary work content in this app ---
+// This app may only ever hold EDUCATIONAL material (Mastercam training course
+// lessons/prints, generic reference charts, Isaac's own general know-how) —
+// never a real customer job print, real part number, or any drawing/program
+// from paid shop work. This script is the main way files get ingested, so the
+// gate lives here: it refuses to run at all without an explicit flag, so
+// nothing can be piped in on autopilot without a deliberate human check.
+const CONFIRM_FLAG = "--confirm-educational";
+const args = process.argv.slice(2);
+if (!args.includes(CONFIRM_FLAG)) {
+  console.error(
+    "\n" +
+      "REFUSING TO RUN — missing required flag.\n\n" +
+      "This app must never contain proprietary shop information: no real customer\n" +
+      "job prints, no real part numbers, no drawings/programs from paid work.\n" +
+      "Only educational/training material (e.g. Mastercam course lessons) belongs\n" +
+      "here. Uploading proprietary employer/customer material into a personal app\n" +
+      "like this can be a breach of confidentiality and, in many jurisdictions,\n" +
+      "trade secret misappropriation — with real legal and employment consequences.\n\n" +
+      `Re-run with ${CONFIRM_FLAG} only after confirming every file listed is\n` +
+      "educational/training material, not a real work print or part number.\n\n" +
+      "Usage: node scripts/ingest_pdf.mjs --confirm-educational <path-to-pdf> [more paths...]\n"
+  );
+  process.exit(1);
+}
+
+const files = args.filter((a) => a !== CONFIRM_FLAG);
 if (files.length === 0) {
-  console.error("Usage: node scripts/ingest_pdf.mjs <path-to-pdf> [more paths...]");
+  console.error("Usage: node scripts/ingest_pdf.mjs --confirm-educational <path-to-pdf> [more paths...]");
   process.exit(1);
 }
 
